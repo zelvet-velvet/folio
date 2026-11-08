@@ -54,6 +54,7 @@ def fetch(repo, files, dest, optional, dry):
 
 
 LOCAL = {'hover-fit'}  # plugins whose code is kept in this repo
+EXTRA = {'vellum': 'zelvet-velvet/vellum'}  # not in the community index yet: straight from their GitHub releases
 
 
 def main():
@@ -62,7 +63,7 @@ def main():
     a = ap.parse_args()
 
     ids = json.loads((OBS / 'community-plugins.json').read_text(encoding='utf-8'))
-    repos = {p['id']: p['repo'] for p in json.loads(get(INDEX.format('community-plugins')))}
+    repos = {**{p['id']: p['repo'] for p in json.loads(get(INDEX.format('community-plugins')))}, **EXTRA}
     ok = True
     for pid in ids:
         if pid in LOCAL:

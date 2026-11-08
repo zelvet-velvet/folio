@@ -11,7 +11,7 @@ sticker: lucide//book-open
 
 ## 🦐 Instruction
 > [!NOTE] LLM Operational Guide
-> - **Core Rule**: Shared rules are in this note; each vault command is a skill (table in [[AGENTS]]), loaded only when it runs. Progress is in `DEV_STATUS.md`. All responses in English.
+> - **Core Rule**: Shared rules are in this note; each vault command is a skill (table in [[AGENTS]]), loaded only when it runs. Progress is in `DEV_STATUS.md`. Chat in `chat_language` (`LLM/vault_config.json`; empty: the language the user writes in); notes keep the language each command sets.
 > - **Format**: Code in blocks. Zero fluff.
 > - **Read before edit**: Read a vault note right before editing it. The user edits in Obsidian and may have changed or rolled back content; never restore rolled-back content.
 > - **Read only what you need**: Large notes (`Quest/Test Queue.md`, `Spec/*`, `LLM/PROGRESS_ARCHIVE.md`, `Quest/Test Queue Archive.md`): grep first, then read the matching section. Never read `LLM/WEEKLY_WORD.md` (script output).

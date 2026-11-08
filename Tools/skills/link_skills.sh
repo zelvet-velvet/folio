@@ -4,9 +4,13 @@
 # vault commands exist only in sessions for these projects, never in every session on the computer.
 #
 # The folder per agent comes from "agents" ({"claude": ".claude/skills", "codex": ".agents/skills"});
-# an agent is used only when it is installed (~/.claude, ~/.codex exists). In a git repo each link
-# is added to .git/info/exclude by name, so the project gets no commit and no untracked files, and
-# skills the project commits itself in the same folder stay committable. Safe to run again:
+# an agent is used only when it is installed (~/.claude, ~/.codex exists). The vault itself gets no
+# links but committed stubs (<folder>/<name>/SKILL.md: the same name and description, "read
+# LLM/skills/<name>/SKILL.md"), so every session, cloud ones too, has the commands from the start,
+# and Obsidian Git on a phone never meets a link (links there broke it: "Cannot find a Git
+# repository"). In another project each link is absolute and added to .git/info/exclude by name, so
+# that project gets no commit and no untracked files, and skills it commits itself stay committable.
+# Safe to run again:
 # existing links are kept, broken or foreign entries are reported, never deleted.
 #
 # Usage: bash Tools/skills/link_skills.sh                   (from anywhere)
@@ -64,6 +68,16 @@ for t in "${targets[@]}"; do
         for skill in "$src"/*/; do
             name="$(basename "$skill")"
             target="$dir/$name"
+            if [ "$t" = "$vault" ]; then
+                [ -L "$target" ] && rm "$target"
+                if [ -f "$target/SKILL.md" ] && grep -q "LLM/skills/$name/SKILL.md" "$target/SKILL.md"; then echo "  ok    $name (stub)"; continue; fi
+                [ -e "$target" ] && { echo "  EXISTS $name is not a stub (left alone)"; continue; }
+                mkdir -p "$target"
+                printf -- '---\nname: %s\ndescription: %s\n---\nRead `LLM/skills/%s/SKILL.md` (the real skill, kept in the vault) and follow it exactly.\n' \
+                    "$name" "$(sed -n 's/^description: //p' "$skill/SKILL.md")" "$name" >"$target/SKILL.md"
+                echo "  new   $name (stub, commit it)"
+                continue
+            fi
             if [ -L "$target" ] && [ "$(realpath "$target")" = "$(realpath "$skill")" ]; then
                 echo "  ok    $name"
             elif [ -L "$target" ] && [ ! -e "$target" ]; then

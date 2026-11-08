@@ -4,7 +4,8 @@ This Obsidian vault is the work log and notes of one project, kept with an LLM c
 
 ## Start here
 - Shared rules: `LLM/LLM_GUIDE.md` (read it before editing vault notes). Progress: `LLM/DEV_STATUS.md` (read only the part you need).
-- Personal values (owner, commit co-author, skill folders, report file names): `LLM/vault_config.json`.
+- Personal values (owner, commit co-author, chat language, skill folders, report file names): `LLM/vault_config.json`.
+- Chat in `chat_language` from `LLM/vault_config.json` (empty: the language the user writes in). Notes, code and commits keep the language their command or rule sets.
 - Read a note right before editing it: the user edits in Obsidian at the same time.
 - Large notes: grep first, then read the matching section. Never read `LLM/WEEKLY_WORD.md` (script output).
 
@@ -26,7 +27,7 @@ The user runs a command as a slash command (`/cmd-sync`; typing `/cmd` lists the
 
 ## Setup on a new machine
 - `python3 Tools/setup/install_plugins.py` downloads the plugin code and the theme (git keeps only their settings); run it before the first Obsidian start.
-- `bash Tools/skills/link_skills.sh` links every skill into the project skills folders of the vault and of each repo in `projects` (`LLM/vault_config.json`), never the global ones, so the commands exist only in those projects' sessions. Rerun it after adding a skill or a project.
+- The vault has its commands as committed stubs (`.claude/skills/`, `.agents/skills/`: no symlinks, Obsidian Git on a phone breaks on them). `bash Tools/skills/link_skills.sh` links every skill into each repo in `projects` (`LLM/vault_config.json`), never the global folders, and writes the stub of a new skill (commit it). Rerun it after adding a skill or a project.
 - Python 3 for `Tools/` scripts; Obsidian plugins and theme: see the README.
 
 ## Commits in this vault

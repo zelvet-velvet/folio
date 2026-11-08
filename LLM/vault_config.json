@@ -1,7 +1,8 @@
 {
-  "_comment": "Personal values read by the vault tools and skills. Change these instead of editing scripts. projects: the code repos this vault logs; link_skills.sh links the skills into them (and into the vault) for the agents in agents.",
+  "_comment": "Personal values read by the vault tools and skills. Change these instead of editing scripts. projects: the code repos this vault logs; link_skills.sh links the skills into them (and into the vault) for the agents in agents. chat_language: the language agents chat in (empty: the language the user writes in); notes keep the language each command sets.",
   "owner": "Your Name",
   "coauthor": "Claude Opus 5.5 <noreply@anthropic.com>",
+  "chat_language": "",
   "projects": [],
   "agents": {
     "claude": ".claude/skills",

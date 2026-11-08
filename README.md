@@ -109,7 +109,7 @@ flowchart LR
 
 ### Several projects, several vaults
 
-The skills are linked into **project** skills folders, never the global ones (`~/.claude/skills`): the vault itself and every code repo in `projects` (`LLM/vault_config.json`) that this vault logs. So `/cmd-sync` exists only in sessions of those projects and always reaches this vault; another vault on the same computer, linked into its own projects, can use the same command names. In a git repo each link goes into `.git/info/exclude` by name, so the project gets no commit and no untracked files, and skills the project commits itself in the same folder stay committable. A vault that lives inside its project repo can commit its skills in that repo's `.claude/skills/` instead. Relative paths in `projects` are read from the vault folder. The links are WSL symlinks: an agent running natively on Windows does not follow them in a repo on `/mnt/c`.
+The skills reach **project** skills folders, never the global ones (`~/.claude/skills`): the vault itself and every code repo in `projects` (`LLM/vault_config.json`) that this vault logs. The vault has them as small committed stubs (`.claude/skills/<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`: "read `LLM/skills/<name>/SKILL.md`"), so every session, a cloud one too, has the commands from a fresh clone, and Obsidian Git on a phone never meets a symlink (links broke it); the code repos get links. So `/cmd-sync` exists only in sessions of those projects and always reaches this vault; another vault on the same computer, linked into its own projects, can use the same command names. In a git repo each link goes into `.git/info/exclude` by name, so the project gets no commit and no untracked files, and skills the project commits itself in the same folder stay committable. A vault that lives inside its project repo can commit its skills in that repo's `.claude/skills/` instead. Relative paths in `projects` are read from the vault folder. The links in code repos are WSL symlinks: an agent running natively on Windows does not follow them in a repo on `/mnt/c`.
 
 ---
 
@@ -124,8 +124,8 @@ flowchart LR
 2. **Plugin code and theme**: run `python3 Tools/setup/install_plugins.py`. It downloads every plugin's code and the **Minimal** theme from their GitHub releases (`--dry-run` only checks the links). The repo keeps each plugin's settings but not its code; without this step the plugins show as installed but fail to turn on.
 3. **Plugins**: open the folder in Obsidian, Settings → Community plugins → turn on community plugins, then turn each one on.
 4. **Snippets**: Settings → Appearance → CSS snippets: all five are already enabled.
-5. **Your values**: edit `LLM/vault_config.json` (`owner`, `coauthor`, `projects`, `agents`, `weekly_report`) and fill the Project Information at the top of `LLM/LLM_GUIDE.md`.
-6. **Skills**: `bash Tools/skills/link_skills.sh` links every skill into the project skills folder of the vault and of each repo in `projects`, for each installed agent. Run it again after adding a skill or a project, or after cloning a project anew. Coming from an older version that linked into `~/.claude/skills`: add `--remove-global` once.
+5. **Your values**: edit `LLM/vault_config.json` (`owner`, `coauthor`, `chat_language`, `projects`, `agents`, `weekly_report`) and fill the Project Information at the top of `LLM/LLM_GUIDE.md`.
+6. **Skills**: the vault already has its commands (committed stubs). `bash Tools/skills/link_skills.sh` links every skill into each repo in `projects`, for each installed agent, and writes the stub of a skill you add. Run it again after adding a skill or a project, or after cloning a project anew. Coming from an older version that linked into `~/.claude/skills`: add `--remove-global` once.
 7. **Git**: keep this repo or `git init`, then add your own remote. Rollover and the weekly report commit only the files they write.
 
 Needs Python 3.9+ for `Tools/`. Filling the company `.doc` (`weekly_report.py --fill`) needs Windows with Word, reached from WSL.
@@ -194,7 +194,7 @@ Every Mermaid type gets a dark, readable look: dark cards with coloured outlines
 | :--- | :--- |
 | A command's rules | `LLM/skills/<name>/SKILL.md` (applies to every linked agent at once) |
 | Shared rules for the agent | `AGENTS.md` and `LLM/LLM_GUIDE.md` |
-| Your name, co-author line, report file names | `LLM/vault_config.json` |
+| Your name, co-author line, chat language, report file names | `LLM/vault_config.json` |
 | Colours | Style Settings → Popping and Locking (swatches in `_Meta/Theme Color Preview.md`) |
 | Diagram look | `.obsidian/snippets/pele-afterglow.css` (Obsidian 1.15+), `mermaid-afterglow.css` (older); `preview.py render` checks the one your Obsidian uses |
 | Journal tone | `LLM/TONE.md` (it also learns from your edits) |

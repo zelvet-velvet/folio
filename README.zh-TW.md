@@ -112,7 +112,7 @@ flowchart LR
 
 ### 多專案、多筆記庫
 
-Skill 僅連結至**專案**的 skills 資料夾，不連結至全域資料夾（`~/.claude/skills`）：包含筆記庫本身，以及 `LLM/vault_config.json` 的 `projects` 中由此筆記庫記錄的各程式 repo。因此 `/cmd-sync` 僅出現於這些專案的 session，且一定寫入此筆記庫；同一台電腦上的其他筆記庫連結至各自的專案，可使用相同的指令名稱。若專案為 git repo，每個連結會以名稱加入 `.git/info/exclude`，專案不會產生 commit 或未追蹤檔案，專案自行 commit 於同一資料夾的 skill 仍可正常 commit。筆記庫若位於專案 repo 內，可直接將 skill commit 至該 repo 的 `.claude/skills/`。`projects` 中的相對路徑以筆記庫資料夾為基準。連結為 WSL symlink，於 Windows 原生執行的 agent 開啟 `/mnt/c` 上的 repo 時不會讀取。
+Skill 僅放入**專案**的 skills 資料夾，不放入全域資料夾（`~/.claude/skills`）：包含筆記庫本身，以及 `LLM/vault_config.json` 的 `projects` 中由此筆記庫記錄的各程式 repo。筆記庫內為已 commit 的小型 stub（`.claude/skills/<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`，內容為「讀取 `LLM/skills/<name>/SKILL.md`」），因此每個 session（含雲端）從全新 clone 起即有指令，手機上的 Obsidian Git 也不會遇到 symlink（symlink 會使其失效）；程式 repo 則使用連結。因此 `/cmd-sync` 僅出現於這些專案的 session，且一定寫入此筆記庫；同一台電腦上的其他筆記庫連結至各自的專案，可使用相同的指令名稱。若專案為 git repo，每個連結會以名稱加入 `.git/info/exclude`，專案不會產生 commit 或未追蹤檔案，專案自行 commit 於同一資料夾的 skill 仍可正常 commit。筆記庫若位於專案 repo 內，可直接將 skill commit 至該 repo 的 `.claude/skills/`。`projects` 中的相對路徑以筆記庫資料夾為基準。程式 repo 中的連結為 WSL symlink，於 Windows 原生執行的 agent 開啟 `/mnt/c` 上的 repo 時不會讀取。
 
 ---
 
@@ -127,8 +127,8 @@ flowchart LR
 2. **安裝外掛程式碼與主題**：執行 `python3 Tools/setup/install_plugins.py`，從各外掛的 GitHub release 下載程式碼與 **Minimal** 主題（`--dry-run` 僅檢查連結）。repo 僅保存外掛設定、不含程式碼，未執行此步驟時外掛會顯示已安裝但無法啟用。
 3. **啟用外掛**：以 Obsidian 開啟資料夾，於 設定 → 社群外掛 開啟社群外掛後逐一啟用。
 4. **確認 CSS 片段**：設定 → 外觀 → CSS 片段，五個片段皆已啟用。
-5. **填寫個人設定**：修改 `LLM/vault_config.json`（`owner`、`coauthor`、`projects`、`agents`、`weekly_report`），並填寫 `LLM/LLM_GUIDE.md` 開頭的 Project Information。
-6. **連結 Skill**：執行 `bash Tools/skills/link_skills.sh`，依已安裝的 agent，將每個 skill 連結至筆記庫與 `projects` 中各 repo 的專案 skills 資料夾；新增 skill 或專案、或重新 clone 專案後需重新執行。由舊版（連結至 `~/.claude/skills`）升級時，首次執行加上 `--remove-global`。
+5. **填寫個人設定**：修改 `LLM/vault_config.json`（`owner`、`coauthor`、`chat_language`、`projects`、`agents`、`weekly_report`），並填寫 `LLM/LLM_GUIDE.md` 開頭的 Project Information。
+6. **連結 Skill**：筆記庫已內建指令（已 commit 的 stub）。執行 `bash Tools/skills/link_skills.sh`，依已安裝的 agent，將每個 skill 連結至 `projects` 中各 repo 的專案 skills 資料夾，並為新增的 skill 產生 stub；新增 skill 或專案、或重新 clone 專案後需重新執行。由舊版（連結至 `~/.claude/skills`）升級時，首次執行加上 `--remove-global`。
 7. **設置 Git**：沿用此 repo 或執行 `git init`，並新增個人 remote。Rollover 與週報僅 commit 其寫入的檔案。
 
 `Tools/` 腳本需要 Python 3.9 以上；填寫公司週報 `.doc`（`weekly_report.py --fill`）需於裝有 Word 的 Windows 環境並透過 WSL 執行。
@@ -197,7 +197,7 @@ flowchart LR
 | :--- | :--- |
 | 指令規則 | `LLM/skills/<名稱>/SKILL.md`（所有連結的 agent 同時生效） |
 | Agent 共用規則 | `AGENTS.md` 與 `LLM/LLM_GUIDE.md` |
-| 姓名、co-author、週報檔名 | `LLM/vault_config.json` |
+| 姓名、co-author、對話語言、週報檔名 | `LLM/vault_config.json` |
 | 顏色 | Style Settings → Popping and Locking（色票位於 `_Meta/Theme Color Preview.md`） |
 | 圖表外觀 | `.obsidian/snippets/pele-afterglow.css`（Obsidian 1.15 起）、`mermaid-afterglow.css`（較舊版本）；`preview.py render` 會檢查目前 Obsidian 使用的那一份 |
 | 日誌語氣 | `LLM/TONE.md`（並依據修改紀錄自動學習） |

@@ -11,6 +11,7 @@
 | 即時更新進度清單 | 透過 `/cmd-sync` 將當日完成項目寫入 `LLM/DEV_STATUS.md` |
 | 自動產生日誌 | 透過 `/cmd-rollover` 將當日進度移至日誌筆記，並以 `/cmd-journal` 依個人語氣整理摘要 |
 | 筆記與程式碼一致 | 透過 `/cmd-notes-sync` 對照 git 紀錄檢查筆記，並更新過時內容 |
+| 於目標裝置驗收各階段 | 透過 `/cmd-phase` 記錄 `Quest/Plan.md` 中已在手機、開發板或 staging 驗收通過的階段，再開始下一階段（選用，適用於分階段開發的專案） |
 | 快速產生週報 | 透過 `/cmd-weekly-report` 產生週報，再以 `/cmd-word-report` 轉為 Word 格式 |
 | 精簡 agent 上下文 | 僅載入執行中的指令，歷史紀錄於需要時讀取 |
 | 易讀的圖表 | 設置所有 Mermaid 圖表類型的深色主題，並提供 agent 繪圖規則 |

@@ -17,6 +17,7 @@ The user runs a command as a slash command (`/cmd-sync`; typing `/cmd` lists the
 | `/cmd-rollover` | `cmd-rollover` | Today → day note and Yesterday, commit (script `Tools/rollover/rollover.py`) |
 | `/cmd-sync` | `cmd-sync` | Update Today / Yesterday / Ongoing in `DEV_STATUS.md` from the chat |
 | `/cmd-notes-sync [date]` | `cmd-notes-sync` | Fix stale vault notes, move `[x]` Ongoing items to `PROGRESS_ARCHIVE.md` |
+| `/cmd-phase [phase]` | `cmd-phase` | A phase of `Quest/Plan.md` passed on its target (phone, board, staging): record it first, then start the next |
 | `/cmd-journal [date]` | `cmd-journal` | Chinese journal bullets in the day note, tone learning |
 | `/cmd-report [date]` | `cmd-report` | Three Chinese parts in the week note |
 | `/cmd-weekly-report` / `/cmd-weekly-report sync` | `cmd-weekly-report` | `WEEKLY_REPORT.md` |

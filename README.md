@@ -11,6 +11,7 @@ You work with the agent in chat as usual. A few short commands (`/cmd-sync`, `/c
 | A status list that is always current | `/cmd-sync` writes what was done today into `LLM/DEV_STATUS.md` |
 | A journal without writing it | `/cmd-rollover` moves the day into its journal note; `/cmd-journal` writes the summary in your own tone |
 | Notes that match the code | `/cmd-notes-sync` checks notes against the git history and fixes stale facts |
+| Phases checked on the target | `/cmd-phase` records a phase of `Quest/Plan.md` that passed on the phone, a board or staging before the next one starts (optional, for projects built in phases) |
 | The weekly report in minutes | `/cmd-weekly-report` builds it; `/cmd-word-report` turns it into a Word-ready file |
 | A small agent context | Only the command that runs is loaded; history is read on demand |
 | Readable diagrams | A dark theme for every Mermaid diagram type, plus a guide for the agent |

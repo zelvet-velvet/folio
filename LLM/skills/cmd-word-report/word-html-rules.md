@@ -2,7 +2,7 @@
 
 Implemented in `Tools/weekly_report/weekly_report.py`; keep both in sync.
 
-- **Status Labels**: Keep the block's label from **STATUS LABELS** (`cmd-weekly-report` skill) in the table header title.
+- **Status Labels**: Keep the block's label from **Status labels** (`cmd-weekly-report` skill) in the table header title.
 - **Font**: Use `font-family: '微軟正黑體', 'Segoe UI', sans-serif;` globally, with the Latin and CJK faces set separately (`mso-ascii-font-family` / `mso-hansi-font-family: 'Segoe UI'`, `mso-fareast-font-family: '微軟正黑體'`) so English words keep normal spacing.
 - **Structure**: Each section from the source becomes a standalone `<table>`. **CRITICAL**: No blank lines, spaces, or `<br>` between `</table>` tags. tbody style dont add 'padding: 12px 15px;'.
 - **Table Layout**:

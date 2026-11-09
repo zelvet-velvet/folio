@@ -8,7 +8,7 @@ Vault root: this skill's folder resolved with `realpath`, three levels up (`<vau
 
 - **Source**: `Today's Progress` in `LLM/DEV_STATUS.md` (or `Yesterday's Progress` when its heading date matches the requested day). Read only the top of the file (up to the first `---`).
 - **Format**: Trad. Chinese, max 5 bullets, no blank lines, no period at the end.
-- **Tone**: Read `LLM/TONE.md` first and follow its Profile, Edit pairs and Own samples. In short: neutral written Taiwan workplace Chinese (not spoken slang), verb first (實作, 新增, 修改, 整理, 確認, 解決, 成功…), summary level, technical terms in English, no Mainland wording.
+- **Tone**: Read `LLM/TONE.md` first and follow its Profile, Edit pairs and Own samples.
 - **Tone learning** (first step): Compare `Last draft` in `TONE.md` with the Journal section of that draft's day note. For each bullet the user changed, add a `Draft → User` row to `Edit pairs` (newest first, keep 15). If a change shows a new pattern (a word swapped twice, detail always cut), update `Profile`. Unchanged → nothing to add. Mention it: `**[Tone]** Updated in TONE.md`.
 - **Write** the bullets into that day's note (default: today) under `## 🐳**Journal**`, and copy them to `Last draft` in `TONE.md`.
 

@@ -7,7 +7,7 @@ description: Worklog vault command /cmd-report [YYYY-MM-DD]. Use when the user r
 Vault root: this skill's folder resolved with `realpath`, three levels up (`<vault>/LLM/skills/<name>/`); run the commands below from there.
 
 - **Source**: `LLM/DEV_STATUS.md` (Today, Yesterday, Ongoing; `LLM/PROGRESS_ARCHIVE.md` only if the week's finished items are needed).
-- **Format**: Trad. Chinese, 3 parts, max 5 bullets each, no periods. Tone as in `LLM/TONE.md` (neutral written Taiwan work-log Chinese, verb first, summary level, technical terms in English).
+- **Format**: Trad. Chinese, 3 parts, max 5 bullets each, no periods. Tone: read `LLM/TONE.md` first.
 - **Write** into the week note of that date (default: this week): 本週工作內容說明 → `## **🦐本週工作內容說明**`, 時程調整 → `## **🐋時程調整**`, 下週重點 → `## **🦒下週重點**`.
 
 ## Journal location and write rules

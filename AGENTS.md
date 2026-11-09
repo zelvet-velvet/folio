@@ -6,8 +6,6 @@ This Obsidian vault is the work log and notes of one project, kept with an LLM c
 - Shared rules: `LLM/LLM_GUIDE.md` (read it before editing vault notes). Progress: `LLM/DEV_STATUS.md` (read only the part you need).
 - Personal values (owner, commit co-author, chat language, skill folders, report file names): `LLM/vault_config.json`.
 - Chat in `chat_language` from `LLM/vault_config.json` (empty: the language the user writes in). Notes, code and commits keep the language their command or rule sets.
-- Read a note right before editing it: the user edits in Obsidian at the same time.
-- Large notes: grep first, then read the matching section. Never read `LLM/WEEKLY_WORD.md` (script output).
 
 ## Commands
 The user runs a command as a slash command (`/cmd-sync`; typing `/cmd` lists them all). Each one is a skill: agents with skill support load it from their skills folder; any other agent opens the file `LLM/skills/<skill>/SKILL.md` and follows it.

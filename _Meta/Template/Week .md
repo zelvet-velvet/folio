@@ -1,6 +1,6 @@
 ---
 up: "[[Template]]"
-sticker: emoji//1f5d3-fe0f
+sticker: lucide//calendar-range
 ---
 ## Weekly Report
 ## **🦐本週工作內容說明**
@@ -35,7 +35,7 @@ if (inTree) {
 
 await tp.hooks.on_all_templates_executed(async () => {
   await app.fileManager.processFrontMatter(self, (fm) => {
-    fm.sticker = "emoji//1f5d3-fe0f";
+    fm.sticker = "lucide//calendar-range";
     fm.up = `[[${month}]]`;
   });
 });

@@ -1,7 +1,7 @@
 ---
 cssclasses:
   - cards
-sticker: emoji//1f9f0
+sticker: lucide//wrench
 up: "[[Home]]"
 ---
 

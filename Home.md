@@ -1,10 +1,10 @@
 ---
 cssclasses:
   - cards
-sticker: emoji//2b50
+sticker: lucide//home
 ---
 
-Work log and notes for one project, kept together with an LLM coding agent. Start at [[Quest]] for current work, [[DEV_STATUS]] for today's progress.
+Work log and notes for one project, kept together with an LLM coding agent. [[DEV_STATUS]] for what was done and what is open, [[Quest]] for current work, [[Notes]] for notes by topic.
 
 ```breadcrumbs
 type: mermaid

@@ -1,24 +1,58 @@
-# agent-worklog-vault
+# Folio
 
 **English** · [繁體中文](README.zh-TW.md)
 
-An Obsidian vault that keeps a project's daily work log, notes and reports **together with an LLM coding agent** (Claude Code, Codex, or any agent that reads `AGENTS.md`).
+An Obsidian vault template for keeping a project's work log and notes **together with an LLM coding agent** (Claude Code, Codex, or any agent that reads `AGENTS.md`).
 
-You work with the agent in chat as usual. A few short commands (`/cmd-sync`, `/cmd-rollover`, …) let it keep the status list, the journal, the notes and the weekly report up to date. Each command is an [Agent Skill](https://agentskills.io) stored in the vault, so the rules are versioned with your notes.
+You work with the agent in chat as usual. Short commands (`/cmd-sync`, `/cmd-rollover`, …) let it keep the status list, the notes, the test checklists and, if you want them, a journal and a weekly report up to date. Each command is an [Agent Skill](https://agentskills.io) stored in the vault, so the rules are versioned with your notes.
 
-| You get | How |
-| :--- | :--- |
-| A status list that is always current | `/cmd-sync` writes what was done today into `LLM/DEV_STATUS.md` |
-| A journal without writing it | `/cmd-rollover` moves the day into its journal note; `/cmd-journal` writes the summary in your own tone |
-| Notes that match the code | `/cmd-notes-sync` checks notes against the git history and fixes stale facts |
-| Phases checked on the target | `/cmd-phase` records a phase of `Quest/Plan.md` that passed on the phone, a board or staging before the next one starts (optional, for projects built in phases) |
-| The weekly report in minutes | `/cmd-weekly-report` builds it; `/cmd-word-report` turns it into a Word-ready file |
-| A small agent context | Only the command that runs is loaded; history is read on demand |
-| Readable diagrams | A dark theme for every Mermaid diagram type, plus a guide for the agent |
+**One vault per project, only the features it needs.** This repo is the template. `/cmd-new-vault` makes a separate vault for a project, with its own git repo, after the agent has looked at the project and suggested which features fit. It works the same for your own repos and for repos you contribute to: nothing is added to the code repo's git.
 
 ---
 
-## A day with the vault
+## Start a project
+
+1. Clone this template once: `git clone https://github.com/zelvet-velvet/folio`.
+2. Open a Claude Code (or Codex) session in the template folder and run **`/cmd-new-vault`**, naming the project's code repo.
+3. The agent reads the repo, suggests features with a reason each, and asks once: features, name, where the vault goes, and whether to create a private GitHub repo for it.
+4. It builds the vault with `Tools/setup/folio.py new`: a new folder next to the code repo (`<repo>-folio` by default), its own git repo with one commit and **no link back to the template**, so project notes can never be pushed here.
+5. It fills the project information, links the skills into the code repo (`folio.py link`) and, if you said yes, pushes the vault to a private repo.
+6. Open the vault folder in Obsidian (`python3 Tools/setup/install_plugins.py` first if it said plugin code is missing), then work in the code repo and use `/cmd-sync`.
+
+No agent at hand: `python3 Tools/setup/folio.py new ../myproject-folio --name MyProject --repo ../myproject` shows a numbered menu of features; `--features test-queue,plan` skips it.
+
+## Features
+
+Core is always in; pick the rest per project. `/cmd-features` (or `folio.py add` / `remove`) changes them later; removed notes stay in the vault's git history.
+
+| Feature | What it adds | Commands |
+| :--- | :--- | :--- |
+| **core** | `DEV_STATUS.md` (Today · Yesterday · Ongoing), `Quest/` for current work, `Notes/` for topic notes, git rules, the Obsidian theme and plugins | `/cmd-sync`, `/cmd-rollover`, `/cmd-features` |
+| test-queue | One test checklist per branch, ticked as results come in; for work tested by hand or on hardware | (skill `test-queue`) |
+| plan | `Quest/Plan.md` phases; a phase that passed on its target (phone, board, staging) is recorded before the next starts | `/cmd-phase` |
+| archive | Fixes notes that disagree with the code, moves finished items to `PROGRESS_ARCHIVE.md` | `/cmd-notes-sync` |
+| docs | `Spec/` (wire formats, protocols), `Impl/` (one note per module), `Reference/` | |
+| journal | Day and week notes (Templater, Calendar), summaries in your own tone (Traditional Chinese, `LLM/TONE.md`) | `/cmd-journal`, `/cmd-report` |
+| weekly-report | `WEEKLY_REPORT.md` and a filled company Word `.doc` (needs journal; Word on Windows) | `/cmd-weekly-report`, `/cmd-word-report` |
+| diagrams | Dark theme for every Mermaid type, the `mermaid-diagrams` skill, a headless preview tool | (skill `mermaid-diagrams`) |
+| screens | App screens on phone frames with the [Vellum](https://github.com/zelvet-velvet/vellum) plugin, in a JSON the agent builds from | |
+
+A personal app might take `test-queue` and `plan`; firmware at work might take everything. Features are defined in `Tools/setup/features.json`: files, skills, plugins, CSS snippets and config keys, so a new one is one entry there.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Folio template] -- "/cmd-new-vault" --> V["project vault<br/>own git repo"]
+    V -- "folio.py link" --> R["code repo<br/>.claude/skills (excluded from git)"]
+    R --> C[Agent session in the code repo]
+    C -- "/cmd-sync" --> S["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
+    S -- "/cmd-rollover" --> Y[Yesterday, journal day note]
+```
+
+### A day with the vault
 
 ```mermaid
 sequenceDiagram
@@ -26,128 +60,70 @@ sequenceDiagram
     actor You
     participant A as Agent
     participant S as DEV_STATUS.md
-    participant J as Journal note
-    participant W as WEEKLY_REPORT.md
+    participant Q as Test Queue
     You->>A: work on the code in chat
+    A->>Q: test group for the branch
+    You->>A: "A2 passed on the board"
+    A->>Q: tick A2, update status
     You->>A: /cmd-sync
     A->>S: update Today and Ongoing
-    You->>A: /cmd-journal
-    A->>J: a short summary in your tone
-    Note over You,W: end of the day
+    Note over You,S: end of the day
     You->>A: /cmd-rollover
-    A->>J: the day's list
     A->>S: Today becomes Yesterday, git commit
-    Note over You,W: end of the week
-    You->>A: /cmd-weekly-report
-    A->>W: this week's report
-    You->>A: /cmd-word-report
-    A->>W: Word-ready HTML and .doc, commit, push
-```
-
-## How it works
-
-```mermaid
-flowchart LR
-    C[Chat with the agent] --> SY["/cmd-sync"] --> S["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
-    S --> RO["/cmd-rollover"] --> J[Journal day note]
-    S --> NS["/cmd-notes-sync"] --> N[Spec · Impl · Quest notes]
-    S --> WR["/cmd-weekly-report"] --> R[WEEKLY_REPORT.md] --> WO["/cmd-word-report"] --> D[Word-ready .doc]
 ```
 
 ### What the agent reads, and when
 
-The agent only loads what the current task needs. That keeps answers fast and cheap.
-
 ```mermaid
 flowchart TB
     subgraph always [Every session]
-        AG["AGENTS.md<br/>rules + command table, about 2 KB"]
+        AG["AGENTS.md<br/>rules + command table of this vault"]
     end
     subgraph run [Only when a command runs]
-        SK["the command's SKILL.md<br/>1.5 – 6 KB each"]
+        SK["the command's SKILL.md"]
         ST["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
     end
     subgraph ask [Only when asked]
-        AR[PROGRESS_ARCHIVE.md]
-        TA[Test Queue Archive.md]
+        AR[archives, old test groups]
     end
     AG --> SK --> ST
     ST -. history .-> AR
-    ST -. old tests .-> TA
 ```
 
-### The life of a status item
+`DEV_STATUS.md` shows each section as a foldable callout with a count (`3 items`, `25 open`); `Tools/status/counts.py` keeps the counts right.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Today: /cmd-sync
-    Today --> DayNote: /cmd-rollover
-    Today --> Yesterday: /cmd-rollover
-    Yesterday --> [*]: next rollover
-    [*] --> Ongoing: /cmd-sync
-    Ongoing --> Archive: done, /cmd-notes-sync
-    DayNote: Journal day note
-    Archive: PROGRESS_ARCHIVE.md
-```
+### Your repo or someone else's
 
-`DEV_STATUS.md` shows each section as a foldable callout with a count (`3 items`, `25 open`). `Tools/status/counts.py` keeps the counts right, so nobody counts by hand.
-
-### One vault, any agent
-
-```mermaid
-flowchart LR
-    CL["CLAUDE.md<br/>(@AGENTS.md)"] -- imports --> AG[AGENTS.md]
-    AG --> CC[Claude Code]
-    AG --> CX[Codex]
-    AG --> O[Other agents]
-    SK[LLM/skills/] -- link_skills.sh --> C1["each project:<br/>.claude/skills"] --> CC
-    SK -- link_skills.sh --> C2["each project:<br/>.agents/skills"] --> CX
-    SK -.->|open SKILL.md| O
-```
-
-`AGENTS.md` is the single source of the instructions; `CLAUDE.md` only imports it. Skills live in the vault and are linked into each project's skills folder for every agent (`.claude/skills` for Claude Code, `.agents/skills` for Codex), so one edit changes the command for every agent.
-
-### Several projects, several vaults
-
-The skills reach **project** skills folders, never the global ones (`~/.claude/skills`): the vault itself and every code repo in `projects` (`LLM/vault_config.json`) that this vault logs. The vault has them as small committed stubs (`.claude/skills/<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`: "read `LLM/skills/<name>/SKILL.md`"), so every session, a cloud one too, has the commands from a fresh clone, and Obsidian Git on a phone never meets a symlink (links broke it); the code repos get links. So `/cmd-sync` exists only in sessions of those projects and always reaches this vault; another vault on the same computer, linked into its own projects, can use the same command names. In a git repo each link goes into `.git/info/exclude` by name, so the project gets no commit and no untracked files, and skills the project commits itself in the same folder stay committable. A vault that lives inside its project repo can commit its skills in that repo's `.claude/skills/` instead. Relative paths in `projects` are read from the vault folder. The links in code repos are WSL symlinks: an agent running natively on Windows does not follow them in a repo on `/mnt/c`.
+The skills live in the vault (`LLM/skills/`) and reach a code repo as symlinks in its **project** skills folder (`.claude/skills` for Claude Code, `.agents/skills` for Codex), never the global `~/.claude/skills`, so the commands exist only in that project's sessions and always reach its vault. Each link is listed in the repo's `.git/info/exclude`: the repo gets no commit and no untracked files, which is what you want in a repo someone else owns, and skills the repo commits itself stay committable. The vault itself has the commands as small committed stubs, so a fresh clone, a cloud session or Obsidian Git on a phone (which breaks on symlinks) has them too. Links are WSL symlinks: an agent running natively on Windows does not follow them in a repo on `/mnt/c`.
 
 ---
 
-## Setup
+## Setup details
 
-```mermaid
-flowchart LR
-    A[Use template] --> B[install_plugins.py] --> C[Turn plugins on] --> D[vault_config.json] --> E[link_skills.sh] --> F["/cmd-sync"]
-```
+- **Plugin code and theme**: `python3 Tools/setup/install_plugins.py` downloads the code of the vault's plugins and the **Minimal** theme from their GitHub releases (`--dry-run` only checks the links). Git keeps each plugin's settings but not its code. Then Settings → Community plugins → turn each one on; the CSS snippets of the vault's features are already enabled.
+- **Your values**: `LLM/vault_config.json` (`owner`, `coauthor`, `chat_language`, `projects`, and the settings of features such as `weekly_report`).
+- **New machine**: clone the vault and its code repos side by side, run `install_plugins.py` and `python3 Tools/setup/folio.py link`.
+- **The template itself** has `"template": true` in its config: agents refuse to write project notes into it and point to `/cmd-new-vault`.
 
-1. **Copy the vault**: use this repo as a template (or clone it). Do not open it in Obsidian yet.
-2. **Plugin code and theme**: run `python3 Tools/setup/install_plugins.py`. It downloads every plugin's code and the **Minimal** theme from their GitHub releases (`--dry-run` only checks the links). The repo keeps each plugin's settings but not its code; without this step the plugins show as installed but fail to turn on.
-3. **Plugins**: open the folder in Obsidian, Settings → Community plugins → turn on community plugins, then turn each one on.
-4. **Snippets**: Settings → Appearance → CSS snippets: all five are already enabled.
-5. **Your values**: edit `LLM/vault_config.json` (`owner`, `coauthor`, `chat_language`, `projects`, `agents`, `weekly_report`) and fill the Project Information at the top of `LLM/LLM_GUIDE.md`.
-6. **Skills**: the vault already has its commands (committed stubs). `bash Tools/skills/link_skills.sh` links every skill into each repo in `projects`, for each installed agent, and writes the stub of a skill you add. Run it again after adding a skill or a project, or after cloning a project anew. Coming from an older version that linked into `~/.claude/skills`: add `--remove-global` once.
-7. **Git**: keep this repo or `git init`, then add your own remote. Rollover and the weekly report commit only the files they write.
-
-Needs Python 3.9+ for `Tools/`. Filling the company `.doc` (`weekly_report.py --fill`) needs Windows with Word, reached from WSL.
+Needs Python 3.9+ for `Tools/` (standard library only). Filling the company `.doc` needs Windows with Word, reached from WSL.
 
 <details>
 <summary><b>Plugins and what they are for</b></summary>
 
-| Plugin | Needed for |
-| :--- | :--- |
-| Templater | **Required.** Day and week notes (`_Meta/Template`, scripts in `_Meta/Scripts`) |
-| Minimal Theme Settings | **Required.** Colourful headings and theme options |
-| Style Settings | **Required.** Colour controls of the Popping and Locking snippet |
-| Calendar | Opening day and week notes from a calendar |
-| Breadcrumbs | `up:` links and the folder-note maps |
-| Dataview | Tables and lists from note properties |
-| Tab Panels | Tabbed notes (styled by `tab-panels-vertical.css`) |
-| Mermaid ELK Renderer | Obsidian before 1.15: `%% elk %%` as the first line of a diagram for ELK layout; with *Use bundled Mermaid* on, every diagram renders with Mermaid 11.17 (fishbone, tree view, venn, …). Obsidian 1.15 draws diagrams with Pele and does not use it. |
-| Hover Editor | Editing in hover popups |
-| Hover Fit | Own plugin, code in this repo. Sizes a Hover Editor popover to the heading section a link points to, for links inside `class="hover-fit"` (e.g. the tags of a `<pre class="file-tree hover-fit">` tree) |
-| make.md | Note icons (`sticker:`) and folder notes; it shows the file name as the title, so notes have no `# Title` line |
-| Vellum | Laying out app screens on phone frames in a note (`Spec/Screens.md`), in a light JSON the agent reads |
+| Plugin | Feature | Needed for |
+| :--- | :--- | :--- |
+| Minimal Theme Settings | core | Colourful headings and theme options |
+| Style Settings | core | Colour controls of the Popping and Locking snippet |
+| Breadcrumbs | core | `up:` links and the folder-note maps |
+| Dataview | core | Tables and lists from note properties |
+| Tab Panels | core | Tabbed notes (styled by `tab-panels-vertical.css`) |
+| Hover Editor | core | Editing in hover popups |
+| Hover Fit | core | Own plugin, code in this repo. Sizes a Hover Editor popover to the heading section a link points to, for links inside `class="hover-fit"` |
+| make.md | core | Note and folder icons (`sticker:`, Lucide) and folder notes; it shows the file name as the title, so notes have no `# Title` line |
+| Templater | journal | Day and week notes (`_Meta/Template`, scripts in `_Meta/Scripts`) |
+| Calendar | journal | Opening day and week notes from a calendar |
+| Mermaid ELK Renderer | diagrams | Obsidian before 1.15: ELK layout and Mermaid 11.17; Obsidian 1.15 draws diagrams with Pele and does not use it |
+| Vellum | screens | Laying out app screens on phone frames (`Spec/Screens.md`) |
 
 Without Python: delete a plugin's folder, install it from Settings → Community plugins → Browse, then restore its `data.json` from git.
 
@@ -157,29 +133,26 @@ Without Python: delete a plugin's folder, install it from Settings → Community
 
 ## Commands
 
-| Command | Does |
-| :--- | :--- |
-| `/cmd-sync` | Update Today, Yesterday and Ongoing from the chat |
-| `/cmd-rollover` | Move Today into its day note and to Yesterday, then commit |
-| `/cmd-notes-sync [date]` | Fix notes that disagree with the code, archive finished items |
-| `/cmd-journal [date]` | Journal summary in the day note, learning from your edits |
-| `/cmd-report [date]` | Three-part summary in the week note |
-| `/cmd-weekly-report` / `/cmd-weekly-report sync` | Rebuild / update `WEEKLY_REPORT.md` |
-| `/cmd-word-report` | Word-ready HTML and the company `.doc`, commit and push |
+| Command | Feature | Does |
+| :--- | :--- | :--- |
+| `/cmd-new-vault` | template | Make a project vault: suggest features, ask, build, link |
+| `/cmd-sync` | core | Update Today, Yesterday and Ongoing from the chat |
+| `/cmd-rollover` | core | Today to Yesterday (and into the journal day note), commit |
+| `/cmd-features` | core | List, add or remove features |
+| `/cmd-phase [phase]` | plan | Record a phase that passed on its target, then start the next |
+| `/cmd-notes-sync [date]` | archive | Fix notes that disagree with the code, archive finished items |
+| `/cmd-journal [date]` | journal | Journal summary in the day note, learning from your edits |
+| `/cmd-report [date]` | journal | Three-part summary in the week note |
+| `/cmd-weekly-report [sync]` | weekly-report | Rebuild / update `WEEKLY_REPORT.md` |
+| `/cmd-word-report` | weekly-report | Word-ready HTML and the company `.doc`, commit and push |
 
-Three skills work without a command:
-
-- `git-workflow`: branches, `--no-ff` merges and merge requests in your code repos
-- `test-queue`: one test checklist per branch, ticked as results come in
-- `mermaid-diagrams`: which diagram type to use, how to keep it readable, no hard-coded colours
-
-Journal and report text is written in Traditional Chinese in a Taiwan work-log tone (`LLM/TONE.md`); rules and skills are in English. To change the language, edit `LLM/TONE.md` and the `cmd-journal`, `cmd-report` and `cmd-weekly-report` skills.
+Skills that work without a command: `git-workflow` (branches, `--no-ff` merges, merge requests; core), `test-queue`, `mermaid-diagrams`.
 
 ---
 
 ## Diagrams
 
-Every Mermaid type gets a dark, readable look: dark cards with coloured outlines, light text with a dark outline on solid colour blocks, edge-label pills, white note chips, and one palette for all charts. With Pele, nodes lift and glow on hover and an edge flows when you point at it (off with reduced motion). Obsidian 1.15 and later draw ```mermaid blocks with their own renderer, [Pele](https://github.com/obsidianmd/pele), styled by `pele-afterglow.css` (the palette through Pele's CSS variables, the `:::pass` / `:::fail` … classes, and diagrams sized to the Appearance font size). Older Obsidian draws them with Mermaid.js, styled by `mermaid-afterglow.css`. Both snippets are on; each matches only its own renderer. `_Meta/Mermaid Preview.md` draws all 34 samples live in the vault.
+With the `diagrams` feature. Every Mermaid type gets a dark, readable look: dark cards with coloured outlines, light text with a dark outline on solid colour blocks, edge-label pills, white note chips, and one palette for all charts. With Pele, nodes lift and glow on hover and an edge flows when you point at it (off with reduced motion). Obsidian 1.15 and later draw ```mermaid blocks with their own renderer, [Pele](https://github.com/obsidianmd/pele), styled by `pele-afterglow.css` (the palette through Pele's CSS variables, the `:::pass` / `:::fail` … classes, and diagrams sized to the Appearance font size). Older Obsidian draws them with Mermaid.js, styled by `mermaid-afterglow.css`. Both snippets are on; each matches only its own renderer. `_Meta/Mermaid Preview.md` draws all 34 samples live in the vault.
 
 ![Mermaid diagrams in the vault theme](docs/mermaid-gallery.png)
 
@@ -193,12 +166,14 @@ Every Mermaid type gets a dark, readable look: dark cards with coloured outlines
 
 | To change | Edit |
 | :--- | :--- |
+| A vault's features | `/cmd-features`, or `python3 Tools/setup/folio.py add` / `remove` |
+| What a feature contains, or a new feature | `Tools/setup/features.json` (in the template) |
 | A command's rules | `LLM/skills/<name>/SKILL.md` (applies to every linked agent at once) |
 | Shared rules for the agent | `AGENTS.md` and `LLM/LLM_GUIDE.md` |
-| Your name, co-author line, chat language, report file names | `LLM/vault_config.json` |
+| Your name, co-author line, chat language, projects, report file names | `LLM/vault_config.json` |
 | Colours | Style Settings → Popping and Locking (swatches in `_Meta/Theme Color Preview.md`) |
 | Diagram look | `.obsidian/snippets/pele-afterglow.css` (Obsidian 1.15+), `mermaid-afterglow.css` (older); `preview.py render` checks the one your Obsidian uses |
-| Journal tone | `LLM/TONE.md` (it also learns from your edits) |
+| Journal tone (journal) | `LLM/TONE.md` (it also learns from your edits) |
 
 ---
 

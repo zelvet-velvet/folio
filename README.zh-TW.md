@@ -6,20 +6,26 @@ Obsidian 筆記庫範本，用於與 **LLM 程式開發 agent** 一同維護專�
 
 開發時於對話中與 agent 協作，再以簡短指令（`/cmd-sync`、`/cmd-rollover`…）更新進度清單、筆記、測試清單，以及視需要啟用的日誌與週報。每個指令皆為一個 [Agent Skill](https://agentskills.io)，存放於筆記庫，並與筆記一同以 git 管理版本。
 
-**一個專案一個筆記庫，只啟用需要的功能。** 本 repo 為範本。`/cmd-new-vault` 會先由 agent 檢視專案並建議適合的功能，再為專案建立獨立的筆記庫與 git repo。自己的 repo 與參與他人的 repo 皆適用：不會在程式碼 repo 的 git 中新增任何內容。
+**一個專案一個筆記庫，只啟用需要的功能。** 本 repo 為範本。請 agent 幫你設定：它會先檢視專案並建議適合的功能，再為專案建立獨立的筆記庫與 git repo。自己的 repo 與參與他人的 repo 皆適用：不會在程式碼 repo 的 git 中新增任何內容。
 
 ---
 
 ## 建立專案筆記庫
 
-1. 先 clone 範本一次：`git clone https://github.com/zelvet-velvet/folio`。
-2. 於範本資料夾開啟 Claude Code（或 Codex）工作階段，執行 **`/cmd-new-vault`** 並指定專案的程式碼 repo。
-3. Agent 讀取 repo 後建議功能並逐項說明理由，再一次詢問：功能、名稱、筆記庫位置，以及是否為其建立私人 GitHub repo。
-4. 以 `Tools/setup/folio.py new` 建立筆記庫：位於程式碼 repo 旁的新資料夾（預設 `<repo>-folio`），擁有獨立的 git repo 與第一個 commit，且**不連回範本**，因此專案筆記不會被推送至範本。
-5. 填入專案資訊，將 skill 連結至程式碼 repo（`folio.py link`），若選擇建立 GitHub repo 則推送至私人 repo。
-6. 以 Obsidian 開啟筆記庫資料夾（若提示缺少外掛程式碼，先執行 `python3 Tools/setup/install_plugins.py`），之後於程式碼 repo 中開發並使用 `/cmd-sync`。
+告訴你的 coding agent 想做什麼，並附上本 repo 網址，例如：
 
-不使用 agent 時：`python3 Tools/setup/folio.py new ../myproject-folio --name MyProject --repo ../myproject` 會顯示功能編號選單；加上 `--features test-queue,plan` 則略過選單。
+> 我想做一個手機上的習慣追蹤 App，用 https://github.com/zelvet-velvet/folio 幫我建立工作紀錄。
+
+> 用 https://github.com/zelvet-velvet/folio 幫我的 repo `~/code/robot-arm` 設定好。
+
+Agent 會檢視你的 repo（或你的構想），建議功能並逐項說明理由，再一次詢問：功能、名稱、筆記庫位置，以及是否建立私人 GitHub repo。接著建立筆記庫、將指令連結至程式碼資料夾，並下載外掛。**你只需做兩件事**：以 Obsidian 開啟筆記庫資料夾並啟用社群外掛，再於程式碼資料夾開啟新的 agent 工作階段，即可使用 `/cmd-sync` 等指令。
+
+筆記庫是位於程式碼旁的新資料夾（`<repo>-folio`），擁有獨立的 git repo 且**不連回本範本**，因此筆記只屬於你，不會進入範本。範本的 clone 會保留，以便之後透過 `/cmd-features` 新增功能。
+
+> [!NOTE]
+> **給 agent**：為使用者設定 Folio 時，clone 本 repo（或於 `git pull` 後沿用含 `Tools/setup/features.json` 的既有 clone），再讀取並依照 clone 中的 [`LLM/skills/cmd-new-vault/SKILL.md`](LLM/skills/cmd-new-vault/SKILL.md) 執行。不要將使用者的筆記寫入範本。
+
+不使用 agent 時：`git clone https://github.com/zelvet-velvet/folio`，再執行 `python3 folio/Tools/setup/folio.py new myproject-folio --name MyProject --repo myproject` 顯示功能編號選單（加上 `--features test-queue,plan` 則略過選單）；接著於新筆記庫中執行 `folio.py link` 與 `install_plugins.py`。
 
 ## 功能
 

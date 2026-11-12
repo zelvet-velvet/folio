@@ -3,7 +3,8 @@
 Usage (python3 3.9+, standard library only; from any folder):
     python3 Tools/setup/folio.py list                    # features, and which ones this vault has
     python3 Tools/setup/folio.py new DEST --name NAME [--features test-queue,plan] [--repo PATH]...
-                                [--owner NAME] [--chat-language LANG] [--about TEXT] [--no-git] [--dry-run]
+                                [--owner NAME] [--coauthor LINE] [--chat-language LANG] [--about TEXT]
+                                [--no-git] [--dry-run]
                                                          # from the template only; no --features on a
                                                          # terminal: a numbered menu
     python3 Tools/setup/folio.py add FEATURE... [--from TEMPLATE] [--dry-run]
@@ -277,6 +278,11 @@ def cmd_new(a):
     cfg['project'] = name
     if a.owner:
         cfg['owner'] = a.owner
+    elif cfg.get('owner') in ('', 'Your Name'):
+        git_name = subprocess.run(['git', 'config', 'user.name'], capture_output=True, text=True).stdout.strip()
+        cfg['owner'] = git_name or cfg.get('owner', '')
+    if a.coauthor is not None:
+        cfg['coauthor'] = a.coauthor
     if a.chat_language is not None:
         cfg['chat_language'] = a.chat_language
     cfg['projects'] = [rel(r, dest) for r in a.repo]
@@ -504,6 +510,7 @@ def main():
     p.add_argument('--repo', action='append', default=[], help='a code repo this vault logs (repeatable)')
     p.add_argument('--owner')
     p.add_argument('--chat-language')
+    p.add_argument('--coauthor', help='commit attribution line of the agent that keeps this vault ("" for none)')
     p.add_argument('--about', help='one line: what the project is')
     p.add_argument('--no-git', action='store_true')
     p.add_argument('--dry-run', action='store_true')

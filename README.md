@@ -6,20 +6,26 @@ An Obsidian vault template for keeping a project's work log and notes **together
 
 You work with the agent in chat as usual. Short commands (`/cmd-sync`, `/cmd-rollover`, …) let it keep the status list, the notes, the test checklists and, if you want them, a journal and a weekly report up to date. Each command is an [Agent Skill](https://agentskills.io) stored in the vault, so the rules are versioned with your notes.
 
-**One vault per project, only the features it needs.** This repo is the template. `/cmd-new-vault` makes a separate vault for a project, with its own git repo, after the agent has looked at the project and suggested which features fit. It works the same for your own repos and for repos you contribute to: nothing is added to the code repo's git.
+**One vault per project, only the features it needs.** This repo is the template. Ask your agent to set it up: it makes a separate vault for your project, with its own git repo, after it has looked at the project and suggested which features fit. It works the same for your own repos and for repos you contribute to: nothing is added to the code repo's git.
 
 ---
 
 ## Start a project
 
-1. Clone this template once: `git clone https://github.com/zelvet-velvet/folio`.
-2. Open a Claude Code (or Codex) session in the template folder and run **`/cmd-new-vault`**, naming the project's code repo.
-3. The agent reads the repo, suggests features with a reason each, and asks once: features, name, where the vault goes, and whether to create a private GitHub repo for it.
-4. It builds the vault with `Tools/setup/folio.py new`: a new folder next to the code repo (`<repo>-folio` by default), its own git repo with one commit and **no link back to the template**, so project notes can never be pushed here.
-5. It fills the project information, links the skills into the code repo (`folio.py link`) and, if you said yes, pushes the vault to a private repo.
-6. Open the vault folder in Obsidian (`python3 Tools/setup/install_plugins.py` first if it said plugin code is missing), then work in the code repo and use `/cmd-sync`.
+Tell your coding agent what you want to do and point it here. For example:
 
-No agent at hand: `python3 Tools/setup/folio.py new ../myproject-folio --name MyProject --repo ../myproject` shows a numbered menu of features; `--features test-queue,plan` skips it.
+> I want to build a habit-tracker app for my phone. Set up a work log for it with https://github.com/zelvet-velvet/folio.
+
+> Set up https://github.com/zelvet-velvet/folio for my repo `~/code/robot-arm`.
+
+The agent looks at your repo (or your idea), suggests features with a reason each, and asks you once: features, name, where the vault goes, and whether to make a private GitHub repo for it. It then builds the vault, links the commands into your code folder and downloads the plugins. **You do two things**: open the vault folder in Obsidian and turn the community plugins on, then start a new agent session in your code folder, where `/cmd-sync` and the other commands are now available.
+
+The vault is a new folder next to your code (`<repo>-folio`), with its own git repo and **no link back to this template**, so your notes stay yours and never land here. The template clone is kept so `/cmd-features` can add features later.
+
+> [!NOTE]
+> **For agents**: to set up Folio for the user, clone this repo (or reuse a clone with `Tools/setup/features.json`, after `git pull`), then read and follow [`LLM/skills/cmd-new-vault/SKILL.md`](LLM/skills/cmd-new-vault/SKILL.md) from the clone. Do not write the user's notes into the template.
+
+No agent at hand: `git clone https://github.com/zelvet-velvet/folio`, then `python3 folio/Tools/setup/folio.py new myproject-folio --name MyProject --repo myproject` shows a numbered menu of features (`--features test-queue,plan` skips it); then `folio.py link` and `install_plugins.py` in the new vault.
 
 ## Features
 

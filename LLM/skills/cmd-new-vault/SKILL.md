@@ -1,24 +1,33 @@
 ---
 name: cmd-new-vault
-description: Folio template command /cmd-new-vault [project folder]. Use when the user runs it, or asks to start a work log / vault for a project from the Folio template: looks at the project, suggests features, asks, then builds a separate vault with its own git repo via Tools/setup/folio.py new.
+description: Folio setup, also /cmd-new-vault [project folder or goal]. Use when the user runs it, or asks to set up Folio (https://github.com/zelvet-velvet/folio) or a work log / vault for a project or for something they want to do: looks at the project or goal, suggests features, asks once, then builds a separate vault with its own git repo, links the skills and downloads the plugins.
 ---
-# /cmd-new-vault [project folder]
+# Folio setup (/cmd-new-vault)
 
-Template root: this skill's folder resolved with `realpath`, three levels up. Run only in the template (`"template": true` in `LLM/vault_config.json`); in a vault, say it already is one and offer `/cmd-features`. Never write project notes into the template.
+The user says what they want to do ("I want to build a habit tracker", "a log for my firmware repo") and that they want Folio. You do the whole setup; they only answer one question and open the result in Obsidian. Never write project notes into the template, and never push to the template's remote.
 
-1. **Look at the project** (read-only): the code repo(s) the user named, or ask for them. Note whether the user owns the repo or contributes to someone else's (`git remote -v`, `git log --format=%ae | sort | uniq -c`), and what the work looks like: hardware or manual tests, a phone app with screens, protocols or wire formats, phases checked on a target, a team that wants weekly reports.
-2. **Suggest features**: run `python3 Tools/setup/folio.py list`. Pick the ones the project needs and give one reason each from step 1; core is always in. Leave out what it does not need (no weekly report for a personal project, no screens without a UI).
-3. **Ask once**, in a single question (a multi-select where the agent has one, otherwise a short numbered list):
+**Template**: the folder with `"template": true` in `LLM/vault_config.json` (this skill's folder, three levels up, when it was loaded from there). Arrived only with the URL: look for an existing clone first (a `folio` folder next to the project or in the home folder, with `Tools/setup/features.json`) and `git pull --ff-only` it; otherwise `git clone https://github.com/zelvet-velvet/folio <parent of the project>/folio` (no project folder yet: `~/folio`). Keep the clone: vaults use it to add features later. In a vault (no `"template"`), say it already is one and offer `/cmd-features`. Run `folio.py` from the template: `python3 <template>/Tools/setup/folio.py …`.
+
+1. **Look at the work** (read-only):
+    - **A code repo exists** (named by the user, or the session's folder is one): note whether the user owns it or contributes to someone else's (`git remote -v`, `git log --format=%ae | sort | uniq -c`), how it is built and tested, and what the work looks like: hardware or manual tests, a phone app with screens, protocols or wire formats, phases checked on a target, a team that wants weekly reports.
+    - **Only a goal**: take the same points from what the user said; no folder is created yet.
+2. **Suggest features**: `python3 <template>/Tools/setup/folio.py list`. Core is always in; pick the others the work needs, one reason each from step 1. Leave out what it does not need (no weekly report for a personal project, no screens without a UI; `journal` and `weekly-report` write Traditional Chinese, mention it).
+3. **Ask once**, in a single question (a multi-select where the agent has one, otherwise a short numbered list), with your defaults filled in:
     - the features, the suggested ones marked;
     - the project name and a one-line description;
-    - where the vault goes: default a folder next to the code repo named `<repo>-folio`;
-    - whether to create a private GitHub repo for it (`gh` logged in).
-   Say what will happen: a new folder, its own git repo with one commit, no link back to the template.
-4. **Build**: `python3 Tools/setup/folio.py new <dest> --name "<name>" --about "<one line>" --features <a,b> --repo <repo path> [--repo …] --owner "<owner>"` (owner and `chat_language` from the template's config unless the user said otherwise). Use `--dry-run` first only when something is unclear.
-5. **In the new vault** (all edits there, never in the template):
-    - fill `Build / test` in `LLM/LLM_GUIDE.md` from the repo (its README, Makefile, package files, CLAUDE.md);
-    - put the first real items in `LLM/DEV_STATUS.md` Ongoing in place of the example, if the user has told you what is in progress;
-    - commit these edits in the vault (`docs(vault): project information`).
-6. **Link the skills** after the user agrees (it adds links and `.git/info/exclude` lines in the code repos, nothing they would commit): `python3 <dest>/Tools/setup/folio.py link`.
-7. **GitHub** (only if the user said yes in step 3): `gh repo create <owner>/<dest name> --private --source <dest> --push`. Never public without being asked; never the template's remote.
-8. **Report**: the vault path, its features, and next steps: `python3 Tools/setup/install_plugins.py` in the vault if it printed missing plugin code, open the folder in Obsidian and turn the plugins on, start a session in the code repo and use `/cmd-sync`.
+    - only a goal: whether to create the code folder now (default `<parent>/<name>`, `git init`) or keep the vault alone for now;
+    - where the vault goes: default next to the code folder, named `<repo>-folio`;
+    - whether to create a private GitHub repo for the vault (only if `gh auth status` works).
+   Say what will happen: a new folder with its own git repo and one commit, no link back to the template; skill links in the code repo that git ignores; plugin code downloaded from GitHub.
+4. **Code folder** (only if the user chose it in step 3): `mkdir -p <code> && git -C <code> init`.
+5. **Build**: `python3 <template>/Tools/setup/folio.py new <dest> --name "<name>" --about "<one line>" --features <a,b> [--repo <code>]… --owner "<git config user.name>" --coauthor "<your own commit attribution line>"`. Add `--chat-language` if the user writes in a language they want kept. Use `--dry-run` first only when something is unclear.
+6. **In the new vault** (all edits there, never in the template):
+    - fill `Build / test` in `LLM/LLM_GUIDE.md` from the repo (README, Makefile, package files, CLAUDE.md / AGENTS.md); no code yet: "(not decided yet)";
+    - with only a goal, put the first steps the user described in `LLM/DEV_STATUS.md` Ongoing in place of the example; with a repo, the work the user said is in progress;
+    - commit only these files: `docs(vault): project information`.
+7. **Link and plugins**: `python3 <dest>/Tools/setup/folio.py link` (links in the code repos, listed in their `.git/info/exclude`) and `python3 <dest>/Tools/setup/install_plugins.py` (plugin code and theme from GitHub releases).
+8. **GitHub** (only on a yes in step 3): `gh repo create <user>/<dest name> --private --source <dest> --push`. Never public unless asked.
+9. **Report** in a few lines: the vault path, its features, and what the user does now:
+    - open the vault folder in Obsidian (Open folder as vault), Settings → Community plugins → turn on community plugins and each plugin;
+    - start a new agent session in the code folder: the commands (`/cmd-sync`, …) appear there; a session that was already open does not see new skills until it restarts;
+    - `/cmd-features` changes the features later.

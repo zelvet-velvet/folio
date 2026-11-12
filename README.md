@@ -120,7 +120,7 @@ Needs Python 3.9+ for `Tools/` (standard library only). Filling the company `.do
 | Hover Editor | core | Editing in hover popups |
 | Hover Fit | core | Own plugin, code in this repo. Sizes a Hover Editor popover to the heading section a link points to, for links inside `class="hover-fit"` |
 | make.md | core | Note and folder icons (`sticker:`, Lucide) and folder notes; it shows the file name as the title, so notes have no `# Title` line |
-| Templater | journal | Day and week notes (`_Meta/Template`, scripts in `_Meta/Scripts`) |
+| Templater | journal | Day and week notes (`_Meta/Template`, scripts in `_Meta/Scripts`). *Trigger Templater on new file creation* is on, so a note made by Daily notes or Calendar is filled in at once |
 | Calendar | journal | Opening day and week notes from a calendar |
 | Mermaid ELK Renderer | diagrams | Obsidian before 1.15: ELK layout and Mermaid 11.17; Obsidian 1.15 draws diagrams with Pele and does not use it |
 | Vellum | screens | Laying out app screens on phone frames (`Spec/Screens.md`) |

@@ -120,7 +120,7 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 | Hover Editor | core | 於懸浮視窗中編輯 |
 | Hover Fit | core | 自製外掛，程式碼保存於 repo。對 `class="hover-fit"` 內的連結，將 Hover Editor 視窗大小調整為連結指向的標題區段 |
 | make.md | core | 筆記與資料夾圖示（`sticker:`，Lucide）及資料夾筆記；以檔名作為標題，因此筆記不寫 `# 標題` |
-| Templater | journal | 日誌與週記（`_Meta/Template`，腳本位於 `_Meta/Scripts`） |
+| Templater | journal | 日誌與週記（`_Meta/Template`，腳本位於 `_Meta/Scripts`）。已啟用 *Trigger Templater on new file creation*，由 Daily notes 或 Calendar 建立的筆記會立即套用範本 |
 | Calendar | journal | 從月曆開啟日誌與週記 |
 | Mermaid ELK Renderer | diagrams | Obsidian 1.15 之前：ELK 排版與 Mermaid 11.17；1.15 起改以 Pele 繪製，不使用此外掛 |
 | Vellum | screens | 將 App 畫面排列於手機外框（`Spec/Screens.md`） |

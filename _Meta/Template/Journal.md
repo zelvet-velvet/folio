@@ -1,6 +1,6 @@
 ---
 up: "[[Template]]"
-sticker: emoji//1f4c5
+sticker: lucide//calendar
 ---
 ## 🐳**Journal**
 
@@ -56,7 +56,7 @@ await tp.hooks.on_all_templates_executed(async () => {
   else if (nextMoment.day() === 0) nextMoment.add(1, 'days'); // Sunday -> Monday
 
   await app.fileManager.processFrontMatter(self, (fm) => {
-    fm.sticker = "emoji//1f4c5";
+    fm.sticker = "lucide//calendar";
     fm.up = loc.weekNote;
     fm.prev = prevMoment.format("YYYY-MM-DD");
     fm.next = nextMoment.format("YYYY-MM-DD");

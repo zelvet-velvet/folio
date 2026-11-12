@@ -1,7 +1,7 @@
 ---
 cssclasses:
   - cards
-sticker: emoji//1f4dc
+sticker: lucide//scroll-text
 up: "[[Home]]"
 ---
 

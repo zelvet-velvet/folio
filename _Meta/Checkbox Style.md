@@ -1,6 +1,6 @@
 ---
 up: "[[_Meta]]"
-sticker: emoji//2699-fe0f
+sticker: lucide//square-check
 ---
 ## ✔️
 ```dataviewjs

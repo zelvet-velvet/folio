@@ -1,7 +1,7 @@
 ---
 cssclasses:
   - cards
-sticker: emoji//1f4c6
+sticker: lucide//notebook
 up: "[[Home]]"
 ---
 

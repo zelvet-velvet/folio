@@ -1,158 +1,131 @@
-# agent-worklog-vault
+# Folio
 
 [English](README.md) · **繁體中文**
 
-以 Obsidian 筆記庫整合專案的每日工作紀錄、筆記與週報，並透過 **LLM 程式開發 agent** 維護內容（Claude Code、Codex，或其他可讀取 `AGENTS.md` 的 agent）。
+Obsidian 筆記庫範本，用於與 **LLM 程式開發 agent** 一同維護專案的工作紀錄與筆記（Claude Code、Codex，或其他可讀取 `AGENTS.md` 的 agent）。
 
-開發時於對話中與 agent 協作，再以簡短指令（`/cmd-sync`、`/cmd-rollover`…）更新進度清單、日誌、筆記與週報。每個指令皆為一個 [Agent Skill](https://agentskills.io)，存放於筆記庫，並與筆記一同以 git 管理版本。
+開發時於對話中與 agent 協作，再以簡短指令（`/cmd-sync`、`/cmd-rollover`…）更新進度清單、筆記、測試清單，以及視需要啟用的日誌與週報。每個指令皆為一個 [Agent Skill](https://agentskills.io)，存放於筆記庫，並與筆記一同以 git 管理版本。
 
-| 功能 | 說明 |
-| :--- | :--- |
-| 即時更新進度清單 | 透過 `/cmd-sync` 將當日完成項目寫入 `LLM/DEV_STATUS.md` |
-| 自動產生日誌 | 透過 `/cmd-rollover` 將當日進度移至日誌筆記，並以 `/cmd-journal` 依個人語氣整理摘要 |
-| 筆記與程式碼一致 | 透過 `/cmd-notes-sync` 對照 git 紀錄檢查筆記，並更新過時內容 |
-| 於目標裝置驗收各階段 | 透過 `/cmd-phase` 記錄 `Quest/Plan.md` 中已在手機、開發板或 staging 驗收通過的階段，再開始下一階段（選用，適用於分階段開發的專案） |
-| 快速產生週報 | 透過 `/cmd-weekly-report` 產生週報，再以 `/cmd-word-report` 轉為 Word 格式 |
-| 精簡 agent 上下文 | 僅載入執行中的指令，歷史紀錄於需要時讀取 |
-| 易讀的圖表 | 設置所有 Mermaid 圖表類型的深色主題，並提供 agent 繪圖規則 |
+**一個專案一個筆記庫，只啟用需要的功能。** 本 repo 為範本。`/cmd-new-vault` 會先由 agent 檢視專案並建議適合的功能，再為專案建立獨立的筆記庫與 git repo。自己的 repo 與參與他人的 repo 皆適用：不會在程式碼 repo 的 git 中新增任何內容。
 
 ---
 
-## 每日流程
+## 建立專案筆記庫
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor You as 使用者
-    participant A as Agent
-    participant S as DEV_STATUS.md
-    participant J as 日誌筆記
-    participant W as WEEKLY_REPORT.md
-    You->>A: 於對話中開發程式
-    You->>A: /cmd-sync
-    A->>S: 更新今日進度與進行中項目
-    You->>A: /cmd-journal
-    A->>J: 整理當日工作摘要
-    Note over You,W: 一日結束
-    You->>A: /cmd-rollover
-    A->>J: 寫入當日進度清單
-    A->>S: 今日進度移至昨日並 commit
-    Note over You,W: 一週結束
-    You->>A: /cmd-weekly-report
-    A->>W: 產生本週週報
-    You->>A: /cmd-word-report
-    A->>W: 產生 Word 用 HTML 與 .doc 並 push
-```
+1. 先 clone 範本一次：`git clone https://github.com/zelvet-velvet/folio`。
+2. 於範本資料夾開啟 Claude Code（或 Codex）工作階段，執行 **`/cmd-new-vault`** 並指定專案的程式碼 repo。
+3. Agent 讀取 repo 後建議功能並逐項說明理由，再一次詢問：功能、名稱、筆記庫位置，以及是否為其建立私人 GitHub repo。
+4. 以 `Tools/setup/folio.py new` 建立筆記庫：位於程式碼 repo 旁的新資料夾（預設 `<repo>-folio`），擁有獨立的 git repo 與第一個 commit，且**不連回範本**，因此專案筆記不會被推送至範本。
+5. 填入專案資訊，將 skill 連結至程式碼 repo（`folio.py link`），若選擇建立 GitHub repo 則推送至私人 repo。
+6. 以 Obsidian 開啟筆記庫資料夾（若提示缺少外掛程式碼，先執行 `python3 Tools/setup/install_plugins.py`），之後於程式碼 repo 中開發並使用 `/cmd-sync`。
+
+不使用 agent 時：`python3 Tools/setup/folio.py new ../myproject-folio --name MyProject --repo ../myproject` 會顯示功能編號選單；加上 `--features test-queue,plan` 則略過選單。
+
+## 功能
+
+核心功能固定啟用，其餘依專案選擇。之後可用 `/cmd-features`（或 `folio.py add` / `remove`）調整；移除的筆記仍保留於筆記庫的 git 紀錄中。
+
+| 功能 | 內容 | 指令 |
+| :--- | :--- | :--- |
+| **core** | `DEV_STATUS.md`（Today · Yesterday · Ongoing）、`Quest/` 進行中工作、`Notes/` 主題筆記、git 規則、Obsidian 主題與外掛 | `/cmd-sync`、`/cmd-rollover`、`/cmd-features` |
+| test-queue | 每個分支一份測試清單，回報結果時即時勾選；適用於手動或硬體測試 | （skill `test-queue`） |
+| plan | `Quest/Plan.md` 開發階段；於目標裝置（手機、開發板、staging）驗收通過後先記錄，再開始下一階段 | `/cmd-phase` |
+| archive | 修正與程式碼不一致的筆記，並將完成項目移至 `PROGRESS_ARCHIVE.md` | `/cmd-notes-sync` |
+| docs | `Spec/`（通訊格式、協定）、`Impl/`（每個模組一份筆記）、`Reference/` | |
+| journal | 日誌與週記（Templater、Calendar），依個人語氣撰寫摘要（繁體中文，`LLM/TONE.md`） | `/cmd-journal`、`/cmd-report` |
+| weekly-report | `WEEKLY_REPORT.md` 與填寫完成的公司 Word `.doc`（需 journal；需 Windows 版 Word） | `/cmd-weekly-report`、`/cmd-word-report` |
+| diagrams | 所有 Mermaid 圖表類型的深色主題、`mermaid-diagrams` skill、背景預覽工具 | （skill `mermaid-diagrams`） |
+| screens | 以 [Vellum](https://github.com/zelvet-velvet/vellum) 外掛將 App 畫面排列於手機外框上，agent 依其 JSON 實作 | |
+
+個人 App 可選 `test-queue` 與 `plan`；公司韌體專案可全部啟用。功能定義於 `Tools/setup/features.json`（檔案、skill、外掛、CSS 片段、設定欄位），新增功能只需加入一筆設定。
+
+---
 
 ## 運作方式
 
 ```mermaid
 flowchart LR
-    C[與 agent 對話] --> SY["/cmd-sync"] --> S["DEV_STATUS.md<br/>今日 · 昨日 · 進行中"]
-    S --> RO["/cmd-rollover"] --> J[日誌筆記]
-    S --> NS["/cmd-notes-sync"] --> N[Spec · Impl · Quest 筆記]
-    S --> WR["/cmd-weekly-report"] --> R[WEEKLY_REPORT.md] --> WO["/cmd-word-report"] --> D[Word 用 .doc]
+    T[Folio 範本] -- "/cmd-new-vault" --> V["專案筆記庫<br/>獨立 git repo"]
+    V -- "folio.py link" --> R["程式碼 repo<br/>.claude/skills（不納入 git）"]
+    R --> C[程式碼 repo 中的 agent 工作階段]
+    C -- "/cmd-sync" --> S["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
+    S -- "/cmd-rollover" --> Y[Yesterday、日誌筆記]
 ```
 
-### Agent 讀取檔案的時機
+### 筆記庫的一天
 
-Agent 僅載入當下工作所需的檔案，以便縮短回應時間並降低使用量。
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You as 你
+    participant A as Agent
+    participant S as DEV_STATUS.md
+    participant Q as Test Queue
+    You->>A: 於對話中開發
+    A->>Q: 建立分支的測試群組
+    You->>A: 「A2 在開發板上通過」
+    A->>Q: 勾選 A2，更新狀態
+    You->>A: /cmd-sync
+    A->>S: 更新 Today 與 Ongoing
+    Note over You,S: 一天結束
+    You->>A: /cmd-rollover
+    A->>S: Today 移至 Yesterday，git commit
+```
+
+### Agent 讀取的內容與時機
 
 ```mermaid
 flowchart TB
-    subgraph always [每次對話]
-        AG["AGENTS.md<br/>規則與指令表，約 2 KB"]
+    subgraph always [每個工作階段]
+        AG["AGENTS.md<br/>規則與本筆記庫的指令表"]
     end
-    subgraph run [執行指令時讀取]
-        SK["指令的 SKILL.md<br/>每個 1.5 – 6 KB"]
-        ST["DEV_STATUS.md<br/>今日 · 昨日 · 進行中"]
+    subgraph run [僅於執行指令時]
+        SK["該指令的 SKILL.md"]
+        ST["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
     end
-    subgraph ask [需要時讀取]
-        AR[PROGRESS_ARCHIVE.md]
-        TA[Test Queue Archive.md]
+    subgraph ask [僅於需要時]
+        AR[封存紀錄、舊測試群組]
     end
     AG --> SK --> ST
-    ST -. 歷史紀錄 .-> AR
-    ST -. 已完成的測試 .-> TA
+    ST -. 歷史 .-> AR
 ```
 
-### 進度項目的生命週期
+`DEV_STATUS.md` 的每個區段以可摺疊的 callout 顯示數量（`3 items`、`25 open`），由 `Tools/status/counts.py` 維持正確。
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Today: /cmd-sync
-    Today --> DayNote: /cmd-rollover
-    Today --> Yesterday: /cmd-rollover
-    Yesterday --> [*]: 下一次 rollover
-    [*] --> Ongoing: /cmd-sync
-    Ongoing --> Archive: 完成後 /cmd-notes-sync
-    Today: 今日進度
-    Yesterday: 昨日進度
-    Ongoing: 進行中
-    DayNote: 日誌筆記
-    Archive: PROGRESS_ARCHIVE.md
-```
+### 自己的 repo 或他人的 repo
 
-`DEV_STATUS.md` 各區塊皆為可摺疊的 callout，標題顯示項目數量（`3 items`、`25 open`），並由 `Tools/status/counts.py` 自動更新。
-
-### 單一筆記庫支援多種 agent
-
-```mermaid
-flowchart LR
-    CL["CLAUDE.md<br/>(@AGENTS.md)"] -- 引用 --> AG[AGENTS.md]
-    AG --> CC[Claude Code]
-    AG --> CX[Codex]
-    AG --> O[其他 agent]
-    SK[LLM/skills/] -- link_skills.sh --> C1["各專案：<br/>.claude/skills"] --> CC
-    SK -- link_skills.sh --> C2["各專案：<br/>.agents/skills"] --> CX
-    SK -.->|開啟 SKILL.md| O
-```
-
-`AGENTS.md` 為唯一指令來源，`CLAUDE.md` 僅引用此檔案。Skill 存放於筆記庫，並依 agent 連結至各專案的 skills 資料夾（Claude Code 為 `.claude/skills`，Codex 為 `.agents/skills`），修改後所有 agent 同步更新。
-
-### 多專案、多筆記庫
-
-Skill 僅放入**專案**的 skills 資料夾，不放入全域資料夾（`~/.claude/skills`）：包含筆記庫本身，以及 `LLM/vault_config.json` 的 `projects` 中由此筆記庫記錄的各程式 repo。筆記庫內為已 commit 的小型 stub（`.claude/skills/<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`，內容為「讀取 `LLM/skills/<name>/SKILL.md`」），因此每個 session（含雲端）從全新 clone 起即有指令，手機上的 Obsidian Git 也不會遇到 symlink（symlink 會使其失效）；程式 repo 則使用連結。因此 `/cmd-sync` 僅出現於這些專案的 session，且一定寫入此筆記庫；同一台電腦上的其他筆記庫連結至各自的專案，可使用相同的指令名稱。若專案為 git repo，每個連結會以名稱加入 `.git/info/exclude`，專案不會產生 commit 或未追蹤檔案，專案自行 commit 於同一資料夾的 skill 仍可正常 commit。筆記庫若位於專案 repo 內，可直接將 skill commit 至該 repo 的 `.claude/skills/`。`projects` 中的相對路徑以筆記庫資料夾為基準。程式 repo 中的連結為 WSL symlink，於 Windows 原生執行的 agent 開啟 `/mnt/c` 上的 repo 時不會讀取。
+Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 repo 的**專案** skill 資料夾（Claude Code 為 `.claude/skills`，Codex 為 `.agents/skills`），不使用全域的 `~/.claude/skills`，因此指令只出現在該專案的工作階段，且一定對應到其筆記庫。每個連結都列於該 repo 的 `.git/info/exclude`：repo 不會產生 commit 或未追蹤檔案，適合參與他人的 repo，repo 本身提交的 skill 也不受影響。筆記庫本身以小型 stub 檔提交指令，因此新的 clone、雲端工作階段或手機上的 Obsidian Git（遇到 symlink 會出錯）皆可使用。連結為 WSL symlink：於 Windows 原生執行的 agent 無法跟隨 `/mnt/c` 上 repo 的連結。
 
 ---
 
-## 安裝設定
+## 設定細節
 
-```mermaid
-flowchart LR
-    A[使用範本] --> B[install_plugins.py] --> C[啟用外掛] --> D[vault_config.json] --> E[link_skills.sh] --> F["/cmd-sync"]
-```
+- **外掛程式碼與主題**：`python3 Tools/setup/install_plugins.py` 從 GitHub release 下載筆記庫外掛的程式碼與 **Minimal** 主題（`--dry-run` 僅檢查連結）。git 僅保存外掛設定，不含程式碼。接著於 Settings → Community plugins 逐一啟用；各功能的 CSS 片段已預先啟用。
+- **個人設定**：`LLM/vault_config.json`（`owner`、`coauthor`、`chat_language`、`projects`，以及 `weekly_report` 等功能設定）。
+- **新電腦**：將筆記庫與程式碼 repo clone 至相鄰位置，執行 `install_plugins.py` 與 `python3 Tools/setup/folio.py link`。
+- **範本本身**的設定含 `"template": true`：agent 不會在範本中寫入專案筆記，並改為建議 `/cmd-new-vault`。
 
-1. **複製筆記庫**：以此 repo 為範本建立或 clone，完成第 2 步前先不以 Obsidian 開啟。
-2. **安裝外掛程式碼與主題**：執行 `python3 Tools/setup/install_plugins.py`，從各外掛的 GitHub release 下載程式碼與 **Minimal** 主題（`--dry-run` 僅檢查連結）。repo 僅保存外掛設定、不含程式碼，未執行此步驟時外掛會顯示已安裝但無法啟用。
-3. **啟用外掛**：以 Obsidian 開啟資料夾，於 設定 → 社群外掛 開啟社群外掛後逐一啟用。
-4. **確認 CSS 片段**：設定 → 外觀 → CSS 片段，五個片段皆已啟用。
-5. **填寫個人設定**：修改 `LLM/vault_config.json`（`owner`、`coauthor`、`chat_language`、`projects`、`agents`、`weekly_report`），並填寫 `LLM/LLM_GUIDE.md` 開頭的 Project Information。
-6. **連結 Skill**：筆記庫已內建指令（已 commit 的 stub）。執行 `bash Tools/skills/link_skills.sh`，依已安裝的 agent，將每個 skill 連結至 `projects` 中各 repo 的專案 skills 資料夾，並為新增的 skill 產生 stub；新增 skill 或專案、或重新 clone 專案後需重新執行。由舊版（連結至 `~/.claude/skills`）升級時，首次執行加上 `--remove-global`。
-7. **設置 Git**：沿用此 repo 或執行 `git init`，並新增個人 remote。Rollover 與週報僅 commit 其寫入的檔案。
-
-`Tools/` 腳本需要 Python 3.9 以上；填寫公司週報 `.doc`（`weekly_report.py --fill`）需於裝有 Word 的 Windows 環境並透過 WSL 執行。
+`Tools/` 需 Python 3.9 以上（僅使用標準函式庫）。填寫公司 `.doc` 需 Windows 版 Word，由 WSL 呼叫。
 
 <details>
 <summary><b>外掛與用途</b></summary>
 
-| 外掛 | 用途 |
-| :--- | :--- |
-| Templater | **必要。** 產生日誌與週筆記（`_Meta/Template`，腳本位於 `_Meta/Scripts`） |
-| Minimal Theme Settings | **必要。** 彩色標題與主題選項 |
-| Style Settings | **必要。** Popping and Locking 片段的顏色設定 |
-| Calendar | 從月曆開啟日誌與週筆記 |
-| Breadcrumbs | `up:` 連結與資料夾筆記關係圖 |
-| Dataview | 依據筆記屬性產生表格與清單 |
-| Tab Panels | 分頁式筆記（樣式由 `tab-panels-vertical.css` 設置） |
-| Mermaid ELK Renderer | 圖表第一行加上 `%% elk %%` 即以 ELK 排版；開啟 *Use bundled Mermaid* 後所有圖表改以 Mermaid 11.17 繪製（魚骨圖、樹狀圖、文氏圖…） |
-| Hover Editor | 於浮動視窗中編輯 |
-| Hover Fit | 本 repo 自製外掛，程式碼保存於 repo。依連結的標題段落調整 Hover Editor 浮動視窗大小，適用於 `class="hover-fit"` 內的連結（例如 `<pre class="file-tree hover-fit">` 檔案樹的標籤） |
-| make.md | 筆記圖示（`sticker:`）與資料夾筆記；以檔名作為標題，筆記不需 `# 標題` |
-| Vellum | 在筆記中以手機外框排版 App 畫面（`Spec/Screens.md`），以精簡 JSON 供代理讀取 |
+| 外掛 | 功能 | 用途 |
+| :--- | :--- | :--- |
+| Minimal Theme Settings | core | 彩色標題與主題選項 |
+| Style Settings | core | Popping and Locking 片段的顏色設定 |
+| Breadcrumbs | core | `up:` 連結與資料夾筆記地圖 |
+| Dataview | core | 依筆記屬性產生表格與清單 |
+| Tab Panels | core | 分頁筆記（樣式由 `tab-panels-vertical.css` 設定） |
+| Hover Editor | core | 於懸浮視窗中編輯 |
+| Hover Fit | core | 自製外掛，程式碼保存於 repo。對 `class="hover-fit"` 內的連結，將 Hover Editor 視窗大小調整為連結指向的標題區段 |
+| make.md | core | 筆記與資料夾圖示（`sticker:`，Lucide）及資料夾筆記；以檔名作為標題，因此筆記不寫 `# 標題` |
+| Templater | journal | 日誌與週記（`_Meta/Template`，腳本位於 `_Meta/Scripts`） |
+| Calendar | journal | 從月曆開啟日誌與週記 |
+| Mermaid ELK Renderer | diagrams | Obsidian 1.15 之前：ELK 排版與 Mermaid 11.17；1.15 起改以 Pele 繪製，不使用此外掛 |
+| Vellum | screens | 將 App 畫面排列於手機外框（`Spec/Screens.md`） |
 
-無 Python 環境時：刪除外掛資料夾後，於 設定 → 社群外掛 → 瀏覽 重新安裝，再從 git 還原 `data.json`。
+不使用 Python 時：刪除外掛資料夾，從 Settings → Community plugins → Browse 安裝，再從 git 還原其 `data.json`。
 
 </details>
 
@@ -160,29 +133,26 @@ flowchart LR
 
 ## 指令
 
-| 指令 | 作用 |
-| :--- | :--- |
-| `/cmd-sync` | 依據對話內容更新今日、昨日與進行中項目 |
-| `/cmd-rollover` | 將今日進度移至日誌筆記與昨日，並 commit |
-| `/cmd-notes-sync [日期]` | 修正與程式碼不一致的筆記，並封存已完成項目 |
-| `/cmd-journal [日期]` | 整理日誌筆記的工作摘要，並依據修改紀錄學習語氣 |
-| `/cmd-report [日期]` | 整理週筆記的三段式摘要 |
-| `/cmd-weekly-report` / `/cmd-weekly-report sync` | 重建 / 更新 `WEEKLY_REPORT.md` |
-| `/cmd-word-report` | 產生 Word 用 HTML 與公司 `.doc`，並 commit、push |
+| 指令 | 功能 | 說明 |
+| :--- | :--- | :--- |
+| `/cmd-new-vault` | 範本 | 建立專案筆記庫：建議功能、詢問、建立、連結 |
+| `/cmd-sync` | core | 依對話內容更新 Today、Yesterday 與 Ongoing |
+| `/cmd-rollover` | core | Today 移至 Yesterday（並寫入日誌筆記），commit |
+| `/cmd-features` | core | 列出、新增或移除功能 |
+| `/cmd-phase [階段]` | plan | 記錄於目標裝置驗收通過的階段，再開始下一階段 |
+| `/cmd-notes-sync [日期]` | archive | 修正與程式碼不一致的筆記，封存完成項目 |
+| `/cmd-journal [日期]` | journal | 於日誌筆記撰寫摘要，並從修改中學習 |
+| `/cmd-report [日期]` | journal | 於週記撰寫三段摘要 |
+| `/cmd-weekly-report [sync]` | weekly-report | 重建／更新 `WEEKLY_REPORT.md` |
+| `/cmd-word-report` | weekly-report | 產生 Word 格式 HTML 與公司 `.doc`，commit 並 push |
 
-以下 skill 不需指令，於相關工作時自動套用：
-
-- `git-workflow`：規範程式碼 repo 的分支、`--no-ff` 合併與 merge request
-- `test-queue`：依分支建立測試清單，並依測試結果勾選
-- `mermaid-diagrams`：規範圖表類型選擇與易讀性，不寫死顏色
-
-日誌與週報以繁體中文台灣工作日誌語氣撰寫（`LLM/TONE.md`），規則與 skill 為英文。如需改用其他語言，修改 `LLM/TONE.md` 及 `cmd-journal`、`cmd-report`、`cmd-weekly-report` 三個 skill。
+不需指令即可運作的 skill：`git-workflow`（分支、`--no-ff` 合併、merge request；core）、`test-queue`、`mermaid-diagrams`。
 
 ---
 
 ## 圖表
 
-所有 Mermaid 圖表類型使用統一的深色外觀：深色卡片搭配彩色外框、實色色塊上的淺色描邊文字、連線標籤膠囊、白底註記，並共用同一組配色。以 Pele 繪製時，滑鼠移到節點上會浮起並發光，移到連線上會顯示流動效果（系統設定減少動態時關閉）。Obsidian 1.15 起以內建繪圖器 [Pele](https://github.com/obsidianmd/pele) 繪製 ```mermaid 區塊，由 `pele-afterglow.css` 設定外觀（以 Pele 的 CSS 變數套用配色、`:::pass` / `:::fail` 等類別，圖表大小隨外觀字型大小縮放）；較舊的 Obsidian 以 Mermaid.js 繪製，由 `mermaid-afterglow.css` 設定。兩個片段皆啟用，各自只作用於對應的繪圖器。`_Meta/Mermaid Preview.md` 於筆記庫中即時繪製全部 34 個範例。
+需啟用 `diagrams` 功能。所有 Mermaid 圖表類型使用統一的深色外觀：深色卡片搭配彩色外框、實色色塊上的淺色描邊文字、連線標籤膠囊、白底註記，並共用同一組配色。以 Pele 繪製時，滑鼠移到節點上會浮起並發光，移到連線上會顯示流動效果（系統設定減少動態時關閉）。Obsidian 1.15 起以內建繪圖器 [Pele](https://github.com/obsidianmd/pele) 繪製 ```mermaid 區塊，由 `pele-afterglow.css` 設定外觀（以 Pele 的 CSS 變數套用配色、`:::pass` / `:::fail` 等類別，圖表大小隨外觀字型大小縮放）；較舊的 Obsidian 以 Mermaid.js 繪製，由 `mermaid-afterglow.css` 設定。兩個片段皆啟用，各自只作用於對應的繪圖器。`_Meta/Mermaid Preview.md` 於筆記庫中即時繪製全部 34 個範例。
 
 ![筆記庫主題下的 Mermaid 圖表](docs/mermaid-gallery.png)
 
@@ -196,12 +166,14 @@ flowchart LR
 
 | 修改項目 | 編輯檔案 |
 | :--- | :--- |
+| 筆記庫的功能 | `/cmd-features`，或 `python3 Tools/setup/folio.py add` / `remove` |
+| 功能內容或新增功能 | `Tools/setup/features.json`（於範本中） |
 | 指令規則 | `LLM/skills/<名稱>/SKILL.md`（所有連結的 agent 同時生效） |
 | Agent 共用規則 | `AGENTS.md` 與 `LLM/LLM_GUIDE.md` |
-| 姓名、co-author、對話語言、週報檔名 | `LLM/vault_config.json` |
+| 姓名、co-author、對話語言、專案、週報檔名 | `LLM/vault_config.json` |
 | 顏色 | Style Settings → Popping and Locking（色票位於 `_Meta/Theme Color Preview.md`） |
 | 圖表外觀 | `.obsidian/snippets/pele-afterglow.css`（Obsidian 1.15 起）、`mermaid-afterglow.css`（較舊版本）；`preview.py render` 會檢查目前 Obsidian 使用的那一份 |
-| 日誌語氣 | `LLM/TONE.md`（並依據修改紀錄自動學習） |
+| 日誌語氣（journal） | `LLM/TONE.md`（並依據修改紀錄自動學習） |
 
 ---
 

@@ -4,7 +4,7 @@ aliases: []
 sticker: lucide//activity
 ---
 > [!IMPORTANT]
-> **LLM Instructions**: Each `/cmd-*` command is an agent skill (`LLM/skills/`); shared rules are in [[LLM_GUIDE]]. Finished work: [[PROGRESS_ARCHIVE]].
+> **LLM Instructions**: Each `/cmd-*` command is an agent skill (`LLM/skills/`); shared rules are in [[LLM_GUIDE]]. `/cmd-sync` keeps this list.
 
 ## 🚀 Today's Progress (2026-01-01)
 
@@ -26,4 +26,4 @@ sticker: lucide//activity
 
 ---
 ## 🏁 Last Progress
-History: [[PROGRESS_ARCHIVE]].
+History: `LLM/PROGRESS_ARCHIVE.md` (feature `archive`), or the vault's git history.

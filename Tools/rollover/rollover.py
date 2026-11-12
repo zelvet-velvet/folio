@@ -1,4 +1,4 @@
-"""/cmd-rollover: move DEV_STATUS.md 'Today' into its journal day note, shift Today -> Yesterday, commit.
+"""/cmd-rollover: shift DEV_STATUS.md 'Today' -> Yesterday (and into its journal day note when the vault has Journal/), commit.
 
 Usage (from WSL, any folder):
     python3 rollover.py --show                  # print the Today date and items (for writing the brief list)
@@ -9,6 +9,7 @@ Usage (from WSL, any folder):
 
 The brief list (one '- **Title**: result' line per item) is written by the LLM; this script does the rest:
 day note location, section replace, DEV_STATUS headings, git commit of only the two files. Rules: LLM/skills/cmd-rollover.
+Without a Journal/ folder (no journal feature) only DEV_STATUS.md changes; older days stay in git history.
 Exit codes: 0 done, 1 Today empty (run /cmd-sync), 2 day note missing (open it in Obsidian), 3 day note section not empty.
 """
 import argparse, datetime, json, re, subprocess, sys
@@ -86,30 +87,34 @@ def main():
     if not brief or not all(l.startswith('- ') for l in brief.split('\n')):
         sys.exit("brief list: give one '- **Title**: result' line per item")
 
-    note = day_note(date)
-    if not note:
-        print(f'Day note {date}.md not found: open it in Obsidian (Templater builds it), then run again.')
-        sys.exit(2)
-    j, j_crlf = read(note)
-    if JOURNAL_HEAD not in j:
-        sys.exit(f"{note.name}: heading {JOURNAL_HEAD.strip()} not found")
-    start = j.index(JOURNAL_HEAD) + len(JOURNAL_HEAD)
-    end = j.find('\n---', start)
-    end = len(j) if end < 0 else end
-    old = j[start:end].strip('\n')
-    if old and not a.force:
-        print(f'{note.name} already has a Today\'s Progress list:\n{old}\n\nShow old vs new to the user; rerun with --force to replace.')
-        sys.exit(3)
-    write(note, j[:start] + brief + '\n' + j[end:], j_crlf)
+    note = None
+    if (VAULT / 'Journal').is_dir():
+        note = day_note(date)
+        if not note:
+            print(f'Day note {date}.md not found: open it in Obsidian (Templater builds it), then run again.')
+            sys.exit(2)
+        j, j_crlf = read(note)
+        if JOURNAL_HEAD not in j:
+            sys.exit(f"{note.name}: heading {JOURNAL_HEAD.strip()} not found")
+        start = j.index(JOURNAL_HEAD) + len(JOURNAL_HEAD)
+        end = j.find('\n---', start)
+        end = len(j) if end < 0 else end
+        old = j[start:end].strip('\n')
+        if old and not a.force:
+            print(f'{note.name} already has a Today\'s Progress list:\n{old}\n\nShow old vs new to the user; rerun with --force to replace.')
+            sys.exit(3)
+        write(note, j[:start] + brief + '\n' + j[end:], j_crlf)
 
     s = (s[:t.start()] + f"## 🚀 Today's Progress ({a.today})\n\n"
          + f"## 📅 Yesterday's Progress ({date})\n" + callout(brief) + s[s.find('\n---', y.end()):])
     write(STATUS, s, s_crlf)
-    print(f'[Journal] {note.relative_to(VAULT)}\n[Status] Yesterday = {date}, Today = {a.today}')
+    if note:
+        print(f'[Journal] {note.relative_to(VAULT)}')
+    print(f'[Status] Yesterday = {date}, Today = {a.today}')
 
     if a.no_commit:
         return
-    files = [str(STATUS.relative_to(VAULT)), str(note.relative_to(VAULT))]
+    files = [str(STATUS.relative_to(VAULT))] + ([str(note.relative_to(VAULT))] if note else [])
     git = ['git', '-C', str(VAULT)]
     subprocess.run(git + ['add', '--'] + files, check=True)
     msg = f'docs(status): rollover {date}' + (f'\n\nCo-Authored-By: {a.coauthor}' if a.coauthor else '')

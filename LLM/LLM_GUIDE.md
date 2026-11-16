@@ -14,6 +14,7 @@ sticker: lucide//book-open
 > - **Core Rule**: Shared rules are in this note; each vault command is a skill (table in [[AGENTS]]), loaded only when it runs. Progress is in `DEV_STATUS.md`. Chat in `chat_language` (`LLM/vault_config.json`; empty: the language the user writes in), short; notes keep the language each command sets.
 > - **Read before edit**: Read a vault note right before editing it. The user edits in Obsidian and may have changed or rolled back content; never restore rolled-back content.
 > - **Read only what you need**: Large notes (test queues, archives, `Spec/` notes): grep first, then read the matching section.
+> - **Memory base**: This vault is the project's memory: ideas and open tasks go to `DEV_STATUS.md` Ongoing, decisions and their reasons to a note in `Notes/`, tests to the test queue (feature `test-queue`); never only to the agent's own memory, which stays on one machine. Asked whether something is recorded: search the vault first. Each code repo's `CLAUDE.md` / `AGENTS.md` names this vault in one line, so every session there knows it.
 > - **Features**: The vault has only the features in `features` (`LLM/vault_config.json`); a command or folder of another feature does not exist here. Offer `/cmd-features` when the user asks for one.
 
 ### 🛠️ Commands (agent skills)

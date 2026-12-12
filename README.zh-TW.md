@@ -106,9 +106,9 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 
 ## 設定細節
 
-- **外掛程式碼與主題**：`python3 Tools/setup/install_plugins.py` 從 GitHub release 下載筆記庫外掛的程式碼與 **Minimal** 主題（`--dry-run` 僅檢查連結）。git 僅保存外掛設定，不含程式碼。接著於 Settings → Community plugins 逐一啟用；各功能的 CSS 片段已預先啟用。
+- **外掛程式碼與主題**：git 僅保存外掛設定，不含程式碼。筆記庫會自行修復：以 Obsidian 開啟並選擇 **Trust author and enable plugins**，**Folio Setup** 外掛即從 GitHub release 下載缺少的外掛程式碼與 **Minimal** 主題並啟用這些外掛（手機亦可；指令 *Folio Setup: Repair plugins and theme now* 可再次執行）。終端機中 `python3 Tools/setup/install_plugins.py` 功能相同（`--dry-run` 僅檢查連結）。兩者皆讀取 `.obsidian/plugins/folio-setup/plugins.json`，由 `folio.py` 依筆記庫功能維護。各功能的 CSS 片段已預先啟用。
 - **個人設定**：`LLM/vault_config.json`（`owner`、`coauthor`、`chat_language`、`projects`，以及 `weekly_report` 等功能設定）。
-- **新電腦**：將筆記庫與程式碼 repo clone 至相鄰位置，執行 `install_plugins.py` 與 `python3 Tools/setup/folio.py link`。
+- **新電腦**：將筆記庫與程式碼 repo clone 至相鄰位置，以 Obsidian 開啟筆記庫（Folio Setup 會下載外掛程式碼），再執行 `python3 Tools/setup/folio.py link`。
 - **範本本身**的設定含 `"template": true`：agent 不會在範本中寫入專案筆記，並改為建議 `/cmd-new-vault`。
 
 `Tools/` 需 Python 3.9 以上（僅使用標準函式庫）。填寫公司 `.doc` 需 Windows 版 Word，由 WSL 呼叫。
@@ -124,6 +124,7 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 | Dataview | core | 依筆記屬性產生表格與清單 |
 | Tab Panels | core | 分頁筆記（樣式由 `tab-panels-vertical.css` 設定） |
 | Hover Editor | core | 於懸浮視窗中編輯 |
+| Folio Setup | core | 自製外掛，程式碼保存於 repo。開啟筆記庫時下載缺少的外掛程式碼與主題並啟用，新 clone 即可使用 |
 | Hover Fit | core | 自製外掛，程式碼保存於 repo。對 `class="hover-fit"` 內的連結，將 Hover Editor 視窗大小調整為連結指向的標題區段 |
 | make.md | core | 筆記與資料夾圖示（`sticker:`，Lucide）及資料夾筆記；以檔名作為標題，因此筆記不寫 `# 標題` |
 | Templater | journal | 日誌與週記（`_Meta/Template`，腳本位於 `_Meta/Scripts`）。已啟用 *Trigger Templater on new file creation*，由 Daily notes 或 Calendar 建立的筆記會立即套用範本 |
@@ -189,7 +190,7 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 - **[Minimal](https://github.com/kepano/obsidian-minimal)**，作者 kepano（MIT）：CSS 片段所依附的主題，需另外安裝，不包含於 repo 內。
 - **[Pele](https://github.com/obsidianmd/pele)**（MIT）：Obsidian 1.15 起的圖表繪圖器，`pele-afterglow.css` 僅設定其 CSS 變數與類別。
 - **[Mermaid](https://mermaid.js.org)**（MIT）：由 1.15 之前的 Obsidian 與 Mermaid ELK Renderer 外掛繪製，`mermaid-afterglow.css` 僅調整其外觀。
-- **外掛**：repo 僅保存外掛設定（`data.json`、`manifest.json`），程式碼由 `Tools/setup/install_plugins.py` 從各作者的 release 下載。
+- **外掛**：repo 僅保存外掛設定（`data.json`、`manifest.json`），程式碼由 Folio Setup 外掛或 `Tools/setup/install_plugins.py` 從各作者的 release 下載。
 
   | 外掛 | 作者 | 授權 |
   | :--- | :--- | :--- |

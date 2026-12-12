@@ -106,9 +106,9 @@ The skills live in the vault (`LLM/skills/`) and reach a code repo as symlinks i
 
 ## Setup details
 
-- **Plugin code and theme**: `python3 Tools/setup/install_plugins.py` downloads the code of the vault's plugins and the **Minimal** theme from their GitHub releases (`--dry-run` only checks the links). Git keeps each plugin's settings but not its code. Then Settings → Community plugins → turn each one on; the CSS snippets of the vault's features are already enabled.
+- **Plugin code and theme**: git keeps each plugin's settings but not its code. The vault repairs itself: open it in Obsidian, choose **Trust author and enable plugins**, and the **Folio Setup** plugin downloads the code of every missing plugin and the **Minimal** theme from their GitHub releases and turns those plugins on (also on a phone; command *Folio Setup: Repair plugins and theme now* runs it again). From a terminal, `python3 Tools/setup/install_plugins.py` does the same (`--dry-run` only checks the links). Both read `.obsidian/plugins/folio-setup/plugins.json`, which `folio.py` keeps in step with the vault's features. The CSS snippets of the vault's features are already enabled.
 - **Your values**: `LLM/vault_config.json` (`owner`, `coauthor`, `chat_language`, `projects`, and the settings of features such as `weekly_report`).
-- **New machine**: clone the vault and its code repos side by side, run `install_plugins.py` and `python3 Tools/setup/folio.py link`.
+- **New machine**: clone the vault and its code repos side by side, open the vault in Obsidian (Folio Setup fetches the plugin code) and run `python3 Tools/setup/folio.py link`.
 - **The template itself** has `"template": true` in its config: agents refuse to write project notes into it and point to `/cmd-new-vault`.
 
 Needs Python 3.9+ for `Tools/` (standard library only). Filling the company `.doc` needs Windows with Word, reached from WSL.
@@ -124,6 +124,7 @@ Needs Python 3.9+ for `Tools/` (standard library only). Filling the company `.do
 | Dataview | core | Tables and lists from note properties |
 | Tab Panels | core | Tabbed notes (styled by `tab-panels-vertical.css`) |
 | Hover Editor | core | Editing in hover popups |
+| Folio Setup | core | Own plugin, code in this repo. When the vault opens, downloads the code of missing plugins and the theme and turns them on, so a fresh clone works |
 | Hover Fit | core | Own plugin, code in this repo. Sizes a Hover Editor popover to the heading section a link points to, for links inside `class="hover-fit"` |
 | make.md | core | Note and folder icons (`sticker:`, Lucide) and folder notes; it shows the file name as the title, so notes have no `# Title` line |
 | Templater | journal | Day and week notes (`_Meta/Template`, scripts in `_Meta/Scripts`). *Trigger Templater on new file creation* is on, so a note made by Daily notes or Calendar is filled in at once |
@@ -189,7 +190,7 @@ With the `diagrams` feature. Every Mermaid type gets a dark, readable look: dark
 - **[Minimal](https://github.com/kepano/obsidian-minimal)** by kepano (MIT): the theme the snippets are layered on; installed separately, not included.
 - **[Pele](https://github.com/obsidianmd/pele)** (MIT): Obsidian's diagram renderer since 1.15; `pele-afterglow.css` only sets its CSS variables and classes.
 - **[Mermaid](https://mermaid.js.org)** (MIT): rendered by Obsidian before 1.15 and the Mermaid ELK Renderer plugin; `mermaid-afterglow.css` only restyles its output.
-- **Plugins**: this repo keeps only their settings (`data.json`, `manifest.json`); the code is downloaded from each author's release by `Tools/setup/install_plugins.py`.
+- **Plugins**: this repo keeps only their settings (`data.json`, `manifest.json`); the code is downloaded from each author's release by the Folio Setup plugin or `Tools/setup/install_plugins.py`.
 
   | Plugin | Author | Licence |
   | :--- | :--- | :--- |

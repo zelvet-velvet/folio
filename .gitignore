@@ -3,6 +3,7 @@
 .obsidian/cache
 .obsidian/plugins/*/main.js
 !.obsidian/plugins/hover-fit/main.js
+!.obsidian/plugins/folio-setup/main.js
 .obsidian/plugins/*/styles.css
 .obsidian/plugins/*/node_modules/
 .trash/

@@ -144,6 +144,22 @@ def apply_settings(vault, reg, enabled, src_cfg=None, dry=False):
     switch(obs / 'community-plugins.json', None, 'plugins')
     switch(obs / 'appearance.json', 'enabledCssSnippets', 'snippets')
 
+    # Folio Setup's list: the plugins the features want and where their code comes from, so a fresh clone repairs
+    # itself in Obsidian (and install_plugins.py knows what to fetch) even if Obsidian dropped a broken plugin.
+    want = list(dict.fromkeys(x for f in on for x in f.get('plugins', [])))
+    if 'folio-setup' in want and 'plugin_repos' in reg:
+        lst = obs / 'plugins' / 'folio-setup' / 'plugins.json'
+        data = {'_comment': 'Written by Tools/setup/folio.py from the vault\'s features: the plugins Folio Setup and '
+                            'install_plugins.py install when their code is missing (null: kept in the vault).',
+                'plugins': {p: reg['plugin_repos'].get(p) for p in want}}
+        if reg.get('theme'):
+            data['theme'] = reg['theme']
+        if not lst.exists() or load(lst) != data:
+            changes.append(f'{lst.relative_to(vault)}: {", ".join(want)}')
+            if not dry:
+                lst.parent.mkdir(parents=True, exist_ok=True)
+                save(lst, data)
+
     cp = obs / 'core-plugins.json'
     if cp.exists():
         data, n0 = load(cp), len(changes)

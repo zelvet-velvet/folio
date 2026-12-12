@@ -7,8 +7,10 @@ Usage (from WSL, any folder; close Obsidian first):
     python3 install_plugins.py            # download main.js / manifest.json / styles.css + theme
     python3 install_plugins.py --dry-run  # only show what would be downloaded and check the links
 
-Plugins: .obsidian/community-plugins.json (id -> repo from the official obsidian-releases index).
-Theme:   "cssTheme" in .obsidian/appearance.json. Existing data.json files are never touched.
+Plugins: .obsidian/plugins/folio-setup/plugins.json (id -> repo, written by folio.py from the vault's features; the
+         same list the Folio Setup plugin repairs from inside Obsidian). Without it: .obsidian/community-plugins.json,
+         repos from the official obsidian-releases index.
+Theme:   "theme" in that list, else "cssTheme" in .obsidian/appearance.json. Existing data.json files are never touched.
 """
 import argparse, json, sys, urllib.request
 from pathlib import Path
@@ -53,7 +55,7 @@ def fetch(repo, files, dest, optional, dry):
     return ok
 
 
-LOCAL = {'hover-fit'}  # plugins whose code is kept in this repo
+LOCAL = {'hover-fit', 'folio-setup'}  # plugins whose code is kept in this repo
 EXTRA = {'vellum': 'zelvet-velvet/vellum'}  # not in the community index yet: straight from their GitHub releases
 
 
@@ -62,11 +64,16 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
 
-    ids = json.loads((OBS / 'community-plugins.json').read_text(encoding='utf-8'))
-    repos = {**{p['id']: p['repo'] for p in json.loads(get(INDEX.format('community-plugins')))}, **EXTRA}
+    lst = OBS / 'plugins' / 'folio-setup' / 'plugins.json'
+    folio = json.loads(lst.read_text(encoding='utf-8')) if lst.exists() else None
+    if folio:
+        ids, repos = list(folio['plugins']), folio['plugins']
+    else:
+        ids = json.loads((OBS / 'community-plugins.json').read_text(encoding='utf-8'))
+        repos = {**{p['id']: p['repo'] for p in json.loads(get(INDEX.format('community-plugins')))}, **EXTRA}
     ok = True
     for pid in ids:
-        if pid in LOCAL:
+        if pid in LOCAL or (folio and repos.get(pid) is None):
             print(f'{pid}  (in this repo, nothing to download)')
             continue
         repo = repos.get(pid)
@@ -76,10 +83,15 @@ def main():
             continue
         ok &= fetch(repo, ['main.js', 'manifest.json', 'styles.css'], OBS / 'plugins' / pid, {'styles.css'}, a.dry_run)
 
-    theme = json.loads((OBS / 'appearance.json').read_text(encoding='utf-8')).get('cssTheme')
+    if folio and folio.get('theme'):
+        theme, repo = folio['theme']['name'], folio['theme']['repo']
+    else:
+        theme = json.loads((OBS / 'appearance.json').read_text(encoding='utf-8')).get('cssTheme')
+        repo = None
     if theme:
-        themes = {t['name']: t['repo'] for t in json.loads(get(INDEX.format('community-css-themes')))}
-        repo = themes.get(theme)
+        if not repo:
+            themes = {t['name']: t['repo'] for t in json.loads(get(INDEX.format('community-css-themes')))}
+            repo = themes.get(theme)
         print(f'theme {theme}  ({repo or "not in the theme index"})')
         ok &= bool(repo) and fetch(repo, ['theme.css', 'manifest.json'], OBS / 'themes' / theme, set(), a.dry_run)
 

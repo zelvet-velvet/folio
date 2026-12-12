@@ -1,0 +1,9 @@
+{
+  "id": "folio-setup",
+  "name": "Folio Setup",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Repairs the vault after a fresh clone: downloads the code of the vault's plugins and its theme when missing (git keeps only their settings) and turns those plugins on.",
+  "author": "Zaviel Chang",
+  "isDesktopOnly": false
+}

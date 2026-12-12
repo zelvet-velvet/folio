@@ -1,5 +1,5 @@
 {
-  "_comment": "Folio's features. Tools/setup/folio.py reads this to build a new vault (new) or change one (add / remove). paths: files or folders copied with the feature (a folder means every tracked file under it); skills: LLM/skills/<name> plus its stubs in each agent folder, and its row in the AGENTS.md command table; plugins / snippets / core_plugins: Obsidian settings switched with the feature; config: keys of LLM/vault_config.json that only this feature uses; requires: features added with it. template_only: never copied into a vault.",
+  "_comment": "Folio's features. Tools/setup/folio.py reads this to build a new vault (new) or change one (add / remove). paths: files or folders copied with the feature (a folder means every tracked file under it); skills: LLM/skills/<name> plus its stubs in each agent folder, and its row in the AGENTS.md command table; plugins / snippets / core_plugins: Obsidian settings switched with the feature; config: keys of LLM/vault_config.json that only this feature uses; requires: features added with it. template_only: never copied into a vault. plugin_repos: each plugin's GitHub repo (owner/name), where Folio Setup and install_plugins.py download its code (null: the code is kept in this repo); theme: the vault's theme and its repo.",
   "template_only": [
     "README.md",
     "README.zh-TW.md",
@@ -8,6 +8,22 @@
     ".claude/skills/cmd-new-vault",
     ".agents/skills/cmd-new-vault"
   ],
+  "plugin_repos": {
+    "templater-obsidian": "silentvoid13/Templater",
+    "obsidian-minimal-settings": "kepano/obsidian-minimal-settings",
+    "obsidian-style-settings": "community-archive/obsidian-style-settings",
+    "breadcrumbs": "michaelpporter/breadcrumbs",
+    "calendar": "liamcain/obsidian-calendar-plugin",
+    "dataview": "blacksmithgu/obsidian-dataview",
+    "tab-panels": "gnoxnahte/obsidian-tab-panels",
+    "mermaid-elk-renderer": "smolblackhole/mermaid-elk-renderer",
+    "obsidian-hover-editor": "nothingislost/obsidian-hover-editor",
+    "make-md": "Make-md/makemd",
+    "vellum": "zelvet-velvet/vellum",
+    "hover-fit": null,
+    "folio-setup": null
+  },
+  "theme": {"name": "Minimal", "repo": "kepano/obsidian-minimal"},
   "features": {
     "core": {
       "title": "Core",
@@ -31,7 +47,7 @@
         "cmd-features": ["/cmd-features", "List, add or remove this vault's features"],
         "git-workflow": ["(branch, commit, merge, MR)", "Git and merge-request rules for the project repos"]
       },
-      "plugins": ["obsidian-minimal-settings", "obsidian-style-settings", "breadcrumbs", "dataview",
+      "plugins": ["folio-setup", "obsidian-minimal-settings", "obsidian-style-settings", "breadcrumbs", "dataview",
                   "tab-panels", "obsidian-hover-editor", "make-md", "hover-fit"],
       "snippets": ["term-cards", "general-layout", "tab-panels-vertical", "popping-and-locking"]
     },

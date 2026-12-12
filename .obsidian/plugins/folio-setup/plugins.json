@@ -1,0 +1,22 @@
+{
+  "_comment": "Written by Tools/setup/folio.py from the vault's features: the plugins Folio Setup and install_plugins.py install when their code is missing (null: kept in the vault).",
+  "plugins": {
+    "folio-setup": null,
+    "obsidian-minimal-settings": "kepano/obsidian-minimal-settings",
+    "obsidian-style-settings": "community-archive/obsidian-style-settings",
+    "breadcrumbs": "michaelpporter/breadcrumbs",
+    "dataview": "blacksmithgu/obsidian-dataview",
+    "tab-panels": "gnoxnahte/obsidian-tab-panels",
+    "obsidian-hover-editor": "nothingislost/obsidian-hover-editor",
+    "make-md": "Make-md/makemd",
+    "hover-fit": null,
+    "templater-obsidian": "silentvoid13/Templater",
+    "calendar": "liamcain/obsidian-calendar-plugin",
+    "mermaid-elk-renderer": "smolblackhole/mermaid-elk-renderer",
+    "vellum": "zelvet-velvet/vellum"
+  },
+  "theme": {
+    "name": "Minimal",
+    "repo": "kepano/obsidian-minimal"
+  }
+}

@@ -9,7 +9,7 @@ Usage (python3 3.9+, standard library only; from any folder):
                                                          # terminal: a numbered menu
     python3 Tools/setup/folio.py add FEATURE... [--from TEMPLATE] [--dry-run]
     python3 Tools/setup/folio.py remove FEATURE... [--yes]   # without --yes: only shows what would go
-    python3 Tools/setup/folio.py link [REPO...] [--remove-global] [--dry-run]
+    python3 Tools/setup/folio.py link [REPO...] [--section agents|local|off] [--remove-global] [--dry-run]
 
 Features are defined in Tools/setup/features.json. A new vault is a plain folder with its own fresh git
 repo: no remote, nothing points back at the template, so it can never push into it. The template's
@@ -22,6 +22,9 @@ on symlinks) has them. Each code repo in "projects" gets one symlink per skill i
 (never the global ~/.claude/skills), each listed in that repo's .git/info/exclude, so nothing shows in
 its git status: safe in a repo someone else owns. Links to skills the vault no longer has are removed.
 Links in code repos are WSL symlinks: an agent running natively on Windows does not follow them.
+link also writes a "Project vault" section into each code repo (vault_section in vault_config, or --section):
+where the vault is, that it is the project's memory, its notes and its commands. agents: in the repo's AGENTS.md
+(CLAUDE.md made to import it), for a repo you own; local (the default): CLAUDE.local.md, kept out of git; off: none.
 """
 import argparse, datetime, json, os, shutil, subprocess, sys
 from pathlib import Path
@@ -29,6 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[2]          # the vault (or template) this script sits in
 SKIP_DIRS = {'.git', '.makemd', '.trash', '__pycache__'}
 CMD_START, CMD_END = '<!-- folio:commands -->', '<!-- /folio:commands -->'
+SEC_START, SEC_END = '<!-- folio:vault -->', '<!-- /folio:vault -->'
+SECTION_MODES = ('agents', 'local', 'off')
 STUB = '---\nname: {n}\ndescription: {d}\n---\nRead `LLM/skills/{n}/SKILL.md` (the real skill, kept in the vault) and follow it exactly.\n'
 
 
@@ -447,6 +452,118 @@ def unlink_stale(vault, cfg, extra=(), dry=False):
                             link.unlink()
 
 
+# ---------- the vault section in the code repos ----------
+
+def section_text(vault, cfg, repo):
+    """The block that tells an agent opened in a code repo where the vault is and what goes in it."""
+    have = lambda f: (vault / f).exists()
+    path = rel(vault, repo)
+    r = run_git(vault, 'remote', 'get-url', 'origin', check=False)
+    remote = r.stdout.strip() if r.returncode == 0 else ''
+    where = f'`{path}`' + (f' (absolute: `{vault.resolve()}`)' if not os.path.isabs(path) else '')
+    lines = [SEC_START,
+             '<!-- Written by folio.py link in the vault; edits here are replaced. Change the vault, then run it again. -->',
+             '## Project vault',
+             f'This project\'s status, notes and memory live in a separate Obsidian vault with its own git repo: {where}.'
+             + (f' Not on this machine (a cloud session, a fresh clone): `git clone {remote}` next to this repo.' if remote else ''),
+             '- **First**, read the vault\'s `AGENTS.md` (its rules), then `LLM/DEV_STATUS.md` (Today, Yesterday, Ongoing: where the work stands).',
+             '- **The vault is this project\'s memory**, not your own memory files (they stay on one machine). Ideas and open tasks go into Ongoing in `LLM/DEV_STATUS.md`; decisions, with their reason, go into the project\'s note in `Notes/`. `/cmd-sync` records them from the chat.']
+    if have('Quest/Test Queue.md'):
+        lines.append('- **Tests** to run by hand: `Quest/Test Queue.md`, one group per branch (skill `test-queue`).')
+    if have('Quest/Plan.md'):
+        lines.append('- **Plan**: `Quest/Plan.md`, in phases; `/cmd-phase` records one that passed on its target.')
+    if have('Spec/Spec.md'):
+        lines.append('- **Docs**: `Spec/` (formats, protocols), `Impl/` (one note per module), `Reference/`. Read the one a task touches.')
+    lines.append('- **Commits in the vault** follow the vault\'s own rules, separate from this repo\'s.')
+    text = (vault / 'AGENTS.md').read_text(encoding='utf-8')
+    if CMD_START in text and CMD_END in text:
+        table = text.split(CMD_START, 1)[1].split(CMD_END, 1)[0].strip()
+        lines += ['', 'Commands (skills linked into this repo; the real files are in the vault\'s `LLM/skills/`):', '', table]
+    lines.append(SEC_END)
+    return '\n'.join(lines) + '\n'
+
+
+def strip_section(text):
+    if SEC_START not in text or SEC_END not in text:
+        return text
+    head, rest = text.split(SEC_START, 1)
+    head, tail = head.rstrip('\n'), rest.split(SEC_END, 1)[1].lstrip('\n')
+    if head and tail:
+        return head + '\n\n' + tail
+    return head + '\n' if head else tail
+
+
+def put_section(path, block, dry, new_head=''):
+    """Write the block into path: in place of the old one, else at the end. Returns what changed, or ''."""
+    old = path.read_text(encoding='utf-8') if path.exists() else ''
+    if SEC_START in old and SEC_END in old:
+        head, rest = old.split(SEC_START, 1)
+        new = head + block.rstrip('\n') + rest.split(SEC_END, 1)[1]
+    elif old:
+        new = old.rstrip('\n') + '\n\n' + block
+    else:
+        new = new_head + block
+    if new == old:
+        return ''
+    if not dry:
+        path.write_text(new, encoding='utf-8')
+    return 'updated' if SEC_START in old else 'added' if old else 'new'
+
+
+def drop_section(path, dry):
+    if not path.exists():
+        return ''
+    old = path.read_text(encoding='utf-8')
+    new = strip_section(old)
+    if new == old:
+        return ''
+    if not dry:
+        if new.strip():
+            path.write_text(new, encoding='utf-8')
+        else:
+            path.unlink()
+    return 'removed'
+
+
+def link_section(vault, cfg, repo, mode, dry):
+    """agents: the block in the repo's AGENTS.md (the repo's own file, committed by its owner; CLAUDE.md made to
+    import it). local: the block in CLAUDE.local.md, kept out of git (.git/info/exclude). off: no block."""
+    agents, claude, local = repo / 'AGENTS.md', repo / 'CLAUDE.md', repo / 'CLAUDE.local.md'
+    block = section_text(vault, cfg, repo)
+    done = []
+    if mode == 'agents':
+        target = agents if agents.exists() or not claude.exists() else claude
+        name = cfg.get('project') or repo.name
+        how = put_section(target, block, dry, new_head=f'# {name}: agent instructions\n\n')
+        if how:
+            done.append(f'{target.name}: vault section {how} (commit it in the repo)')
+        if target == agents and not claude.exists():
+            done.append('CLAUDE.md: new, imports AGENTS.md (commit it in the repo)')
+            if not dry:
+                claude.write_text('@AGENTS.md\n', encoding='utf-8')
+        elif target == agents and '@AGENTS.md' not in claude.read_text(encoding='utf-8'):
+            done.append('WARN CLAUDE.md does not import AGENTS.md: add a line "@AGENTS.md" so Claude Code reads the section')
+        how = drop_section(local, dry)
+        if how:
+            done.append(f'CLAUDE.local.md: vault section {how}')
+    else:
+        for f in (agents, claude):
+            how = drop_section(f, dry)
+            if how:
+                done.append(f'{f.name}: vault section {how} (commit it in the repo)')
+        if mode == 'local':
+            how = put_section(local, block, dry)
+            if how:
+                done.append(f'CLAUDE.local.md: vault section {how} (not in git)')
+            if not dry and local.exists():
+                git_exclude(local)
+        else:
+            how = drop_section(local, dry)
+            if how:
+                done.append(f'CLAUDE.local.md: vault section {how}')
+    return done
+
+
 def cmd_link(a):
     cfg = config(HERE)
     src = HERE / 'LLM' / 'skills'
@@ -464,11 +581,21 @@ def cmd_link(a):
                 stub.parent.mkdir(parents=True, exist_ok=True)
                 stub.write_text(STUB.format(n=s.name, d=desc), encoding='utf-8')
 
+    mode = a.section or cfg.get('vault_section', 'local')
+    if a.section and cfg.get('vault_section') != a.section and not cfg.get('template'):
+        print(f'vault_config: vault_section "{a.section}" (commit it)')
+        if not a.dry_run:
+            cfg['vault_section'] = a.section
+            save(HERE / 'LLM' / 'vault_config.json', cfg)
+
     linked = 0
     for repo in targets(HERE, cfg, a.repos):
         if not repo.is_dir():
             print(f'skip  {repo} (not on this machine)')
             continue
+        if not cfg.get('template'):
+            for line in link_section(HERE, cfg, repo, mode, a.dry_run):
+                print(f'{repo}: {line}')
         for agent, folder in agents.items():
             if not (Path.home() / f'.{agent}').exists():
                 continue                    # agent not installed here
@@ -540,6 +667,8 @@ def main():
     p = sub.add_parser('link', help='skill stubs in the vault, skill links in the code repos')
     p.add_argument('repos', nargs='*')
     p.add_argument('--remove-global', action='store_true')
+    p.add_argument('--section', choices=SECTION_MODES, help='where the vault section goes in each code repo: agents '
+                   '(its AGENTS.md, committed), local (CLAUDE.local.md, not in git; the default) or off. Saved in vault_config')
     p.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
     {'list': cmd_list, 'new': cmd_new, 'add': cmd_add, 'remove': cmd_remove, 'link': cmd_link}[a.cmd](a)

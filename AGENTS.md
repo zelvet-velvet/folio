@@ -33,7 +33,7 @@ The user runs a command as a slash command (`/cmd-sync`; typing `/cmd` lists the
 
 ## Setup on a new machine
 - `python3 Tools/setup/install_plugins.py` downloads the plugin code and the theme (git keeps only their settings); run it before the first Obsidian start.
-- `python3 Tools/setup/folio.py link` writes the vault's command stubs (`.claude/skills/`, `.agents/skills/`: committed, no symlinks, since Obsidian Git on a phone breaks on them) and links every skill into each code repo in `projects`, never the global folders. Each link is listed in that repo's `.git/info/exclude`, so a repo someone else owns gets no new files in its git status. Rerun it after adding a skill, a feature or a project.
+- `python3 Tools/setup/folio.py link` writes the vault's command stubs (`.claude/skills/`, `.agents/skills/`: committed, no symlinks, since Obsidian Git on a phone breaks on them) and links every skill into each code repo in `projects`, never the global folders. Each link is listed in that repo's `.git/info/exclude`, so a repo someone else owns gets no new files in its git status. It also writes a **Project vault** section into each code repo, so an agent opened there knows where the vault is and that it is the project's memory: in the repo's `AGENTS.md` with `vault_section: "agents"` (a repo you own; commit it there), in `CLAUDE.local.md`, kept out of git, with `"local"` (the default), none with `"off"`. Rerun it after adding a skill, a feature or a project.
 - Python 3.9+ for `Tools/` scripts.
 
 ## Commits in this vault

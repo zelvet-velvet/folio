@@ -18,7 +18,7 @@ Tell your coding agent what you want to do and point it here. For example:
 
 > Set up https://github.com/zelvet-velvet/folio for my repo `~/code/robot-arm`.
 
-The agent looks at your repo (or your idea), suggests features with a reason each, and asks you once: features, name, where the vault goes, and whether to make a private GitHub repo for it. It then builds the vault, links the commands into your code folder and downloads the plugins. **You do two things**: open the vault folder in Obsidian and turn the community plugins on, then start a new agent session in your code folder, where `/cmd-sync` and the other commands are now available.
+The agent looks at your repo (or your idea), suggests features with a reason each, and asks you once: features, name, where the vault goes, and whether to make a private GitHub repo for it. It then builds the vault, links the commands into your code folder, tells the agents there where the vault is (a short **Project vault** section in the folder's `AGENTS.md`, or in `CLAUDE.local.md`, kept out of git, for someone else's repo) and downloads the plugins. **You do two things**: open the vault folder in Obsidian and turn the community plugins on, then start a new agent session in your code folder, where `/cmd-sync` and the other commands are now available.
 
 The vault is a new folder next to your code (`<repo>-folio`), with its own git repo and **no link back to this template**, so your notes stay yours and never land here. The template clone is kept so `/cmd-features` can add features later.
 
@@ -101,6 +101,8 @@ flowchart TB
 ### Your repo or someone else's
 
 The skills live in the vault (`LLM/skills/`) and reach a code repo as symlinks in its **project** skills folder (`.claude/skills` for Claude Code, `.agents/skills` for Codex), never the global `~/.claude/skills`, so the commands exist only in that project's sessions and always reach its vault. Each link is listed in the repo's `.git/info/exclude`: the repo gets no commit and no untracked files, which is what you want in a repo someone else owns, and skills the repo commits itself stay committable. The vault itself has the commands as small committed stubs, so a fresh clone, a cloud session or Obsidian Git on a phone (which breaks on symlinks) has them too. Links are WSL symlinks: an agent running natively on Windows does not follow them in a repo on `/mnt/c`.
+
+`folio.py link` also writes a **Project vault** section into each code repo, between `<!-- folio:vault -->` markers, rewritten on every run: where the vault is (and its GitHub repo, for a session where it is not on the machine), that the vault is the project's memory (ideas and tasks in `DEV_STATUS.md`, decisions in `Notes/`), the Test Queue, Plan and docs when the vault has them, and its commands. `vault_section` in `LLM/vault_config.json` (or `link --section`) says where: `agents`, the repo's `AGENTS.md` (`CLAUDE.md` is made to import it), for a repo you own, committed so every machine and cloud session has it; `local` (the default), `CLAUDE.local.md`, kept out of git, for someone else's repo (Claude Code only); `off`, none.
 
 ---
 

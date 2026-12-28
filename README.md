@@ -12,20 +12,25 @@ You work with the agent in chat as usual. Short commands (`/cmd-sync`, `/cmd-rol
 
 ## Start a project
 
-Tell your coding agent what you want to do and point it here. For example:
+Open your coding agent in the folder where your projects live, talk the idea through, and when you know what to call it, point the agent here:
 
-> I want to build a habit-tracker app for my phone. Set up a work log for it with https://github.com/zelvet-velvet/folio.
+> I want a habit-tracker app for my phone. … Let's call it Streak. Make the project with https://github.com/zelvet-velvet/folio.
 
 > Set up https://github.com/zelvet-velvet/folio for my repo `~/code/robot-arm`.
 
-The agent looks at your repo (or your idea), suggests features with a reason each, and asks you once: features, name, where the vault goes, and whether to make a private GitHub repo for it. It then builds the vault, links the commands into your code folder, tells the agents there where the vault is (a short **Project vault** section in the folder's `AGENTS.md`, or in `CLAUDE.local.md`, kept out of git, for someone else's repo) and downloads the plugins. **You do two things**: open the vault folder in Obsidian and turn the community plugins on, then start a new agent session in your code folder, where `/cmd-sync` and the other commands are now available.
+The agent takes the name and the idea from the chat, suggests features with a reason each, and asks you once, on one screen: the features, where the two folders go, and whether to make private GitHub repos. It shows the plan, and on your yes makes **two repos side by side**:
 
-The vault is a new folder next to your code (`<repo>-folio`), with its own git repo and **no link back to this template**, so your notes stay yours and never land here. The template clone is kept so `/cmd-features` can add features later.
+- **`streak`**, the code repo, with an `AGENTS.md` whose **Project vault** section tells every agent opened there where the notes are;
+- **`streak-folio`**, the vault: status, notes, the project's memory, test lists and the commands, in its own git repo.
+
+**Then you do two things**: open `streak-folio` in Obsidian (choose *Trust author and enable plugins*; the plugins install themselves), and **start a new agent session in `streak`**. That is where you work from now on: `/cmd-sync` and the other commands are there, and the agent reads the vault first.
+
+The vault has **no link back to this template**, so your notes stay yours and never land here. The template clone is kept so `/cmd-features` can add features later.
 
 > [!NOTE]
-> **For agents**: to set up Folio for the user, clone this repo (or reuse a clone with `Tools/setup/features.json`, after `git pull`), then read and follow [`LLM/skills/cmd-new-vault/SKILL.md`](LLM/skills/cmd-new-vault/SKILL.md) from the clone. Do not write the user's notes into the template.
+> **For agents**: to start a project with Folio, clone this repo (or reuse a clone with `Tools/setup/features.json`, after `git pull`), then read and follow [`LLM/skills/cmd-new-project/SKILL.md`](LLM/skills/cmd-new-project/SKILL.md) from the clone. Do not write the user's notes into the template.
 
-No agent at hand: `git clone https://github.com/zelvet-velvet/folio`, then `python3 folio/Tools/setup/folio.py new myproject-folio --name MyProject --repo myproject` shows a numbered menu of features (`--features test-queue,plan` skips it); then `folio.py link` and `install_plugins.py` in the new vault.
+No agent at hand: `git clone https://github.com/zelvet-velvet/folio`, then `python3 folio/Tools/setup/folio.py new streak-folio --name Streak --repo streak` shows a numbered menu of features (`--features test-queue,plan` skips it); then `folio.py link --section agents` and `install_plugins.py` in the new vault.
 
 ## Features
 
@@ -49,14 +54,48 @@ A personal app might take `test-queue` and `plan`; firmware at work might take e
 
 ## How it works
 
+### Starting a project
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant A as Agent (in your projects folder)
+    participant F as Folio template
+    participant P as streak + streak-folio
+    You->>A: the idea, a name, "make it with Folio"
+    A->>F: clone it (or pull a clone it finds)
+    A->>You: one screen: features, places, GitHub
+    You->>A: picks
+    A->>You: the plan: folders, repos, what lands in the code repo
+    You->>A: yes
+    A->>P: code repo, vault (folio.py new), GitHub repos
+    A->>P: folio.py link: skill links, Project vault section, first commits
+    A->>You: open streak-folio in Obsidian, start a new session in streak
+```
+
+### What you get
+
 ```mermaid
 flowchart LR
-    T[Folio template] -- "/cmd-new-vault" --> V["project vault<br/>own git repo"]
-    V -- "folio.py link" --> R["code repo<br/>.claude/skills (excluded from git)"]
-    R --> C[Agent session in the code repo]
-    C -- "/cmd-sync" --> S["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
-    S -- "/cmd-rollover" --> Y[Yesterday, journal day note]
+    T["Folio template<br/>(clone kept, never written to)"] -- "folio.py new" --> V
+    subgraph V ["streak-folio: the vault, own git repo"]
+        DS["LLM/DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
+        NO["Notes/<br/>decisions, ideas"]
+        QU["Quest/<br/>Test Queue, Plan"]
+        SK["LLM/skills/<br/>the commands"]
+    end
+    subgraph R ["streak: the code repo"]
+        AG["AGENTS.md<br/>Project vault section"]
+        LK[".claude/skills/<br/>links, ignored by git"]
+    end
+    SK -- "folio.py link" --> LK
+    V -- "folio.py link" --> AG
+    C(["agent session in streak"]) --> AG
+    C -- "/cmd-sync, test results" --> DS & NO & QU
 ```
+
+The vault is the project's memory: an agent's own memory stays on one machine, so ideas, open tasks and decisions go into the vault, where every machine, every agent and you in Obsidian see them. The Project vault section is what makes a fresh session in the code repo find it: the vault's path (and its GitHub repo to clone, in a cloud session), what to read first, and where things go.
 
 ### A day with the vault
 
@@ -111,7 +150,7 @@ The skills live in the vault (`LLM/skills/`) and reach a code repo as symlinks i
 - **Plugin code and theme**: git keeps each plugin's settings but not its code. The vault repairs itself: open it in Obsidian, choose **Trust author and enable plugins**, and the **Folio Setup** plugin downloads the code of every missing plugin and the **Minimal** theme from their GitHub releases and turns those plugins on (also on a phone; command *Folio Setup: Repair plugins and theme now* runs it again). From a terminal, `python3 Tools/setup/install_plugins.py` does the same (`--dry-run` only checks the links). Both read `.obsidian/plugins/folio-setup/plugins.json`, which `folio.py` keeps in step with the vault's features. The CSS snippets of the vault's features are already enabled.
 - **Your values**: `LLM/vault_config.json` (`owner`, `coauthor`, `chat_language`, `projects`, and the settings of features such as `weekly_report`).
 - **New machine**: clone the vault and its code repos side by side, open the vault in Obsidian (Folio Setup fetches the plugin code) and run `python3 Tools/setup/folio.py link`.
-- **The template itself** has `"template": true` in its config: agents refuse to write project notes into it and point to `/cmd-new-vault`.
+- **The template itself** has `"template": true` in its config: agents refuse to write project notes into it and point to `/cmd-new-project`.
 
 Needs Python 3.9+ for `Tools/` (standard library only). Filling the company `.doc` needs Windows with Word, reached from WSL.
 
@@ -144,7 +183,7 @@ Without Python: delete a plugin's folder, install it from Settings → Community
 
 | Command | Feature | Does |
 | :--- | :--- | :--- |
-| `/cmd-new-vault` | template | Make a project vault: suggest features, ask, build, link |
+| `/cmd-new-project` | template | Start a project: the code repo and its vault, GitHub repos, links, the vault section |
 | `/cmd-sync` | core | Update Today, Yesterday and Ongoing from the chat |
 | `/cmd-rollover` | core | Today to Yesterday (and into the journal day note), commit |
 | `/cmd-features` | core | List, add or remove features |

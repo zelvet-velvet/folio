@@ -102,6 +102,8 @@ flowchart TB
 
 Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 repo 的**專案** skill 資料夾（Claude Code 為 `.claude/skills`，Codex 為 `.agents/skills`），不使用全域的 `~/.claude/skills`，因此指令只出現在該專案的工作階段，且一定對應到其筆記庫。每個連結都列於該 repo 的 `.git/info/exclude`：repo 不會產生 commit 或未追蹤檔案，適合參與他人的 repo，repo 本身提交的 skill 也不受影響。筆記庫本身以小型 stub 檔提交指令，因此新的 clone、雲端工作階段或手機上的 Obsidian Git（遇到 symlink 會出錯）皆可使用。連結為 WSL symlink：於 Windows 原生執行的 agent 無法跟隨 `/mnt/c` 上 repo 的連結。
 
+`folio.py link` 也會在每個程式碼 repo 寫入 **Project vault** 段落（位於 `<!-- folio:vault -->` 標記之間，每次執行都會重寫）：筆記庫的位置（以及其 GitHub repo，供本機沒有筆記庫的工作階段 clone）、筆記庫是專案的記憶（想法與待辦記在 `DEV_STATUS.md`，決定記在 `Notes/`）、筆記庫有的 Test Queue、Plan 與文件，以及其指令。`LLM/vault_config.json` 的 `vault_section`（或 `link --section`）決定位置：`agents` 寫入 repo 的 `AGENTS.md`（並讓 `CLAUDE.md` 匯入它），適合自己的 repo，提交後每台電腦與雲端工作階段都看得到；`local`（預設）寫入 `CLAUDE.local.md`，不納入 git，適合他人的 repo（僅 Claude Code 讀取）；`off` 則不寫。
+
 ---
 
 ## 設定細節

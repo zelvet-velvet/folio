@@ -37,4 +37,4 @@ The user runs a command as a slash command (`/cmd-sync`; typing `/cmd` lists the
 - Python 3.9+ for `Tools/` scripts.
 
 ## Commits in this vault
-Only the files the command names; never `git add -A`. Message `type(scope): summary`, ending with the co-author line of the agent that did the work (`coauthor` in `LLM/vault_config.json` is the default).
+Only the files the command names; never `git add -A`. Message `type(scope): summary`, ending with `Co-Authored-By: <coauthor>` when `coauthor` in `LLM/vault_config.json` is set; empty: no co-author line.

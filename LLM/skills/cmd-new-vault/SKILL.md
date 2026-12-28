@@ -20,7 +20,7 @@ The user says what they want to do ("I want to build a habit tracker", "a log fo
     - whether to create a private GitHub repo for the vault (only if `gh auth status` works).
    Say what will happen: a new folder with its own git repo and one commit, no link back to the template; skill links in the code repo that git ignores; plugin code downloaded from GitHub.
 4. **Code folder** (only if the user chose it in step 3): `mkdir -p <code> && git -C <code> init`.
-5. **Build**: `python3 <template>/Tools/setup/folio.py new <dest> --name "<name>" --about "<one line>" --features <a,b> [--repo <code>]… --owner "<git config user.name>" --coauthor "<your own commit attribution line>"`. Add `--chat-language` if the user writes in a language they want kept. Use `--dry-run` first only when something is unclear.
+5. **Build**: `python3 <template>/Tools/setup/folio.py new <dest> --name "<name>" --about "<one line>" --features <a,b> [--repo <code>]… --owner "<git config user.name>" --coauthor "<the co-author line from your session's attribution rules>"`; `--coauthor ""` when the session gives none or the user wants none (then the vault's commits name only the user). Add `--chat-language` if the user writes in a language they want kept. Use `--dry-run` first only when something is unclear.
 6. **In the new vault** (all edits there, never in the template):
     - fill `Build / test` in `LLM/LLM_GUIDE.md` from the repo (README, Makefile, package files, CLAUDE.md / AGENTS.md); no code yet: "(not decided yet)";
     - with only a goal, put the first steps the user described in `LLM/DEV_STATUS.md` Ongoing in place of the example; with a repo, the work the user said is in progress;

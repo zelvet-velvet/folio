@@ -4,9 +4,9 @@
     "README.md",
     "README.zh-TW.md",
     "docs",
-    "LLM/skills/cmd-new-vault",
-    ".claude/skills/cmd-new-vault",
-    ".agents/skills/cmd-new-vault"
+    "LLM/skills/cmd-new-project",
+    ".claude/skills/cmd-new-project",
+    ".agents/skills/cmd-new-project"
   ],
   "plugin_repos": {
     "templater-obsidian": "silentvoid13/Templater",

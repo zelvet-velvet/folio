@@ -10,22 +10,27 @@ Obsidian 筆記庫範本，用於與 **LLM 程式開發 agent** 一同維護專�
 
 ---
 
-## 建立專案筆記庫
+## 建立專案
 
-告訴你的 coding agent 想做什麼，並附上本 repo 網址，例如：
+在放專案的資料夾開啟 coding agent，先聊聊構想，決定好名稱後，把本 repo 給 agent：
 
-> 我想做一個手機上的習慣追蹤 App，用 https://github.com/zelvet-velvet/folio 幫我建立工作紀錄。
+> 我想做一個手機上的習慣追蹤 App。……就叫 Streak 吧。用 https://github.com/zelvet-velvet/folio 建立這個專案。
 
 > 用 https://github.com/zelvet-velvet/folio 幫我的 repo `~/code/robot-arm` 設定好。
 
-Agent 會檢視你的 repo（或你的構想），建議功能並逐項說明理由，再一次詢問：功能、名稱、筆記庫位置，以及是否建立私人 GitHub repo。接著建立筆記庫、將指令連結至程式碼資料夾，並下載外掛。**你只需做兩件事**：以 Obsidian 開啟筆記庫資料夾並啟用社群外掛，再於程式碼資料夾開啟新的 agent 工作階段，即可使用 `/cmd-sync` 等指令。
+Agent 會從對話取得名稱與構想，建議功能並逐項說明理由，再於同一個畫面一次詢問：功能、兩個資料夾的位置，以及是否建立私人 GitHub repo。它會先列出計畫，經你同意後建立**相鄰的兩個 repo**：
 
-筆記庫是位於程式碼旁的新資料夾（`<repo>-folio`），擁有獨立的 git repo 且**不連回本範本**，因此筆記只屬於你，不會進入範本。範本的 clone 會保留，以便之後透過 `/cmd-features` 新增功能。
+- **`streak`**：程式碼 repo，其 `AGENTS.md` 含 **Project vault** 段落，讓在此開啟的每個 agent 知道筆記在哪；
+- **`streak-folio`**：筆記庫，存放進度、筆記、專案的記憶、測試清單與指令，擁有獨立的 git repo。
+
+**接著你只需做兩件事**：以 Obsidian 開啟 `streak-folio`（選擇 *Trust author and enable plugins*，外掛會自行安裝），並**在 `streak` 開啟新的 agent 工作階段**。之後都在這裡工作：`/cmd-sync` 等指令都在，agent 也會先讀筆記庫。
+
+筆記庫**不連回本範本**，因此筆記只屬於你，不會進入範本。範本的 clone 會保留，以便之後透過 `/cmd-features` 新增功能。
 
 > [!NOTE]
-> **給 agent**：為使用者設定 Folio 時，clone 本 repo（或於 `git pull` 後沿用含 `Tools/setup/features.json` 的既有 clone），再讀取並依照 clone 中的 [`LLM/skills/cmd-new-vault/SKILL.md`](LLM/skills/cmd-new-vault/SKILL.md) 執行。不要將使用者的筆記寫入範本。
+> **給 agent**：以 Folio 建立專案時，clone 本 repo（或於 `git pull` 後沿用含 `Tools/setup/features.json` 的既有 clone），再讀取並依照 clone 中的 [`LLM/skills/cmd-new-project/SKILL.md`](LLM/skills/cmd-new-project/SKILL.md) 執行。不要將使用者的筆記寫入範本。
 
-不使用 agent 時：`git clone https://github.com/zelvet-velvet/folio`，再執行 `python3 folio/Tools/setup/folio.py new myproject-folio --name MyProject --repo myproject` 顯示功能編號選單（加上 `--features test-queue,plan` 則略過選單）；接著於新筆記庫中執行 `folio.py link` 與 `install_plugins.py`。
+不使用 agent 時：`git clone https://github.com/zelvet-velvet/folio`，再執行 `python3 folio/Tools/setup/folio.py new streak-folio --name Streak --repo streak` 顯示功能編號選單（加上 `--features test-queue,plan` 則略過選單）；接著於新筆記庫中執行 `folio.py link --section agents` 與 `install_plugins.py`。
 
 ## 功能
 
@@ -49,14 +54,48 @@ Agent 會檢視你的 repo（或你的構想），建議功能並逐項說明理
 
 ## 運作方式
 
+### 建立專案
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You as 你
+    participant A as Agent（在專案資料夾）
+    participant F as Folio 範本
+    participant P as streak + streak-folio
+    You->>A: 構想、名稱、「用 Folio 建立」
+    A->>F: clone（或 pull 找到的 clone）
+    A->>You: 一個畫面：功能、位置、GitHub
+    You->>A: 選擇
+    A->>You: 計畫：資料夾、repo、程式碼 repo 會新增的內容
+    You->>A: 同意
+    A->>P: 程式碼 repo、筆記庫（folio.py new）、GitHub repo
+    A->>P: folio.py link：skill 連結、Project vault 段落、首次 commit
+    A->>You: 以 Obsidian 開啟 streak-folio，在 streak 開新工作階段
+```
+
+### 建立的內容
+
 ```mermaid
 flowchart LR
-    T[Folio 範本] -- "/cmd-new-vault" --> V["專案筆記庫<br/>獨立 git repo"]
-    V -- "folio.py link" --> R["程式碼 repo<br/>.claude/skills（不納入 git）"]
-    R --> C[程式碼 repo 中的 agent 工作階段]
-    C -- "/cmd-sync" --> S["DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
-    S -- "/cmd-rollover" --> Y[Yesterday、日誌筆記]
+    T["Folio 範本<br/>（保留 clone，不寫入）"] -- "folio.py new" --> V
+    subgraph V ["streak-folio：筆記庫，獨立 git repo"]
+        DS["LLM/DEV_STATUS.md<br/>Today · Yesterday · Ongoing"]
+        NO["Notes/<br/>決定、想法"]
+        QU["Quest/<br/>Test Queue、Plan"]
+        SK["LLM/skills/<br/>指令"]
+    end
+    subgraph R ["streak：程式碼 repo"]
+        AG["AGENTS.md<br/>Project vault 段落"]
+        LK[".claude/skills/<br/>連結，不納入 git"]
+    end
+    SK -- "folio.py link" --> LK
+    V -- "folio.py link" --> AG
+    C(["streak 中的 agent 工作階段"]) --> AG
+    C -- "/cmd-sync、測試結果" --> DS & NO & QU
 ```
+
+筆記庫是專案的記憶：agent 自己的記憶只留在一台電腦上，因此想法、待辦與決定都記在筆記庫，每台電腦、每個 agent 以及在 Obsidian 中的你都看得到。Project vault 段落讓程式碼 repo 中新開的工作階段找得到它：筆記庫的路徑（雲端工作階段則有要 clone 的 GitHub repo）、先讀什麼，以及各項內容記在哪裡。
 
 ### 筆記庫的一天
 
@@ -111,7 +150,7 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 - **外掛程式碼與主題**：git 僅保存外掛設定，不含程式碼。筆記庫會自行修復：以 Obsidian 開啟並選擇 **Trust author and enable plugins**，**Folio Setup** 外掛即從 GitHub release 下載缺少的外掛程式碼與 **Minimal** 主題並啟用這些外掛（手機亦可；指令 *Folio Setup: Repair plugins and theme now* 可再次執行）。終端機中 `python3 Tools/setup/install_plugins.py` 功能相同（`--dry-run` 僅檢查連結）。兩者皆讀取 `.obsidian/plugins/folio-setup/plugins.json`，由 `folio.py` 依筆記庫功能維護。各功能的 CSS 片段已預先啟用。
 - **個人設定**：`LLM/vault_config.json`（`owner`、`coauthor`、`chat_language`、`projects`，以及 `weekly_report` 等功能設定）。
 - **新電腦**：將筆記庫與程式碼 repo clone 至相鄰位置，以 Obsidian 開啟筆記庫（Folio Setup 會下載外掛程式碼），再執行 `python3 Tools/setup/folio.py link`。
-- **範本本身**的設定含 `"template": true`：agent 不會在範本中寫入專案筆記，並改為建議 `/cmd-new-vault`。
+- **範本本身**的設定含 `"template": true`：agent 不會在範本中寫入專案筆記，並改為建議 `/cmd-new-project`。
 
 `Tools/` 需 Python 3.9 以上（僅使用標準函式庫）。填寫公司 `.doc` 需 Windows 版 Word，由 WSL 呼叫。
 
@@ -144,7 +183,7 @@ Skill 存放於筆記庫（`LLM/skills/`），以 symlink 連結至程式碼 rep
 
 | 指令 | 功能 | 說明 |
 | :--- | :--- | :--- |
-| `/cmd-new-vault` | 範本 | 建立專案筆記庫：建議功能、詢問、建立、連結 |
+| `/cmd-new-project` | 範本 | 建立專案：程式碼 repo 與筆記庫、GitHub repo、連結、筆記庫段落 |
 | `/cmd-sync` | core | 依對話內容更新 Today、Yesterday 與 Ongoing |
 | `/cmd-rollover` | core | Today 移至 Yesterday（並寫入日誌筆記），commit |
 | `/cmd-features` | core | 列出、新增或移除功能 |

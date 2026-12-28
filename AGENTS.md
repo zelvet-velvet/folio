@@ -3,7 +3,7 @@
 This Obsidian vault is the work log and notes of one project, kept with an LLM coding agent. Any coding agent reads this file; Claude Code reads it through `CLAUDE.md`.
 
 ## Template or vault
-- `"template": true` in `LLM/vault_config.json` means this folder is the **Folio template** itself, shared publicly. Never write project notes, progress or project names into it, and never push project work to its remote. To start a project, run `/cmd-new-vault`: it makes a separate vault with its own git repo.
+- `"template": true` in `LLM/vault_config.json` means this folder is the **Folio template** itself, shared publicly. Never write project notes, progress or project names into it, and never push project work to its remote. To start a project, run `/cmd-new-project`: it makes the code repo and a separate vault with its own git repo.
 - Otherwise this is a project vault: `project`, `projects` (the code repos it logs) and `features` in `LLM/vault_config.json` say what it covers.
 
 ## Start here

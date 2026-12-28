@@ -10,5 +10,5 @@ Vault root: this skill's folder resolved with `realpath`, three levels up; run t
 - **Add**: `python3 Tools/setup/folio.py add <feature…> --dry-run` first and show the files and settings it adds. On a yes, run it without `--dry-run`. It copies from the template at `folio` in `LLM/vault_config.json`; if that path is missing, ask where the template is (or `git clone https://github.com/zelvet-velvet/folio` next to the vault) and pass `--from <path>`. Existing files are never overwritten. Then `python3 Tools/setup/folio.py link`, and for a new plugin without code `python3 Tools/setup/install_plugins.py`.
 - **Remove**: `python3 Tools/setup/folio.py remove <feature…>` (it only shows what would go). Point out notes in that list that hold the user's own content; they stay in git history. Delete only on an explicit yes: rerun with `--yes`, then `python3 Tools/setup/folio.py link` (drops the skill links in the code repos).
 - **Commit** after a change, only the files the script listed: `chore(vault): add <feature>` / `chore(vault): remove <feature>`.
-- The template itself (`"template": true`) has every feature: there, say so and point to `/cmd-new-vault`.
+- The template itself (`"template": true`) has every feature: there, say so and point to `/cmd-new-project`.
 - After adding or removing a plugin, tell the user to reload Obsidian.
